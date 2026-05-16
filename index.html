@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="High-end achievement dashboard for Bahagian Kesihatan Pergigian Negeri Sabah portfolio." />
+  <title>BKP Sabah Achievement Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            display: ["Playfair Display", "serif"]
+          },
+          colors: {
+            emeraldDeep: "#065F46",
+            slateCorporate: "#0F172A"
+          },
+          boxShadow: {
+            premium: "0 24px 70px rgba(15, 23, 42, 0.12)",
+            glow: "0 24px 80px rgba(6, 95, 70, 0.22)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased transition-colors duration-500 dark:bg-slate-950 dark:text-slate-100">
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/20 bg-white/85 backdrop-blur-xl transition-all duration-300 dark:border-slate-800 dark:bg-slate-950/85">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8" aria-label="Primary navigation">
+      <a href="#home" class="group flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 transition-transform duration-300 group-hover:scale-105">
+          <i data-lucide="shield-check" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <p class="text-sm font-extrabold tracking-tight text-slate-950 dark:text-white">BKP Sabah</p>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Achievement Portfolio</p>
+        </div>
+      </a>
+
+      <div class="hidden items-center gap-8 lg:flex">
+        <a href="#dashboard" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Dashboard</a>
+        <a href="#achievements" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Achievements</a>
+        <a href="#insights" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Insights</a>
+        <a href="#contact" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Contact</a>
+      </div>
+
+      <div class="hidden items-center gap-3 lg:flex">
+        <button id="themeToggle" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500">
+          <i data-lucide="moon" class="h-5 w-5"></i>
+          <span class="sr-only">Toggle theme</span>
+        </button>
+        <a href="#contact" class="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:bg-emerald-800">Request Briefing</a>
+      </div>
+
+      <button id="mobileMenuButton" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-sm transition lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+        <i data-lucide="menu" class="h-5 w-5"></i>
+        <span class="sr-only">Open menu</span>
+      </button>
+    </nav>
+
+    <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-5 py-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 lg:hidden">
+      <div class="grid gap-3">
+        <a href="#dashboard" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Dashboard</a>
+        <a href="#achievements" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Achievements</a>
+        <a href="#insights" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Insights</a>
+        <a href="#contact" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Contact</a>
+        <button id="mobileThemeToggle" type="button" class="mt-2 flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">
+          <i data-lucide="moon" class="h-4 w-4"></i>
+          Theme
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="relative isolate overflow-hidden pt-32 lg:pt-40">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.20),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(15,23,42,0.10),transparent_30%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.16),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(148,163,184,0.08),transparent_30%)]"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-28">
+        <div class="reveal">
+          <div id="dataStatusBadge" class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-4 py-2 text-sm font-bold text-amber-800 shadow-sm backdrop-blur dark:border-amber-800/60 dark:bg-slate-900/80 dark:text-amber-300">
+            <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-60"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500"></span></span>
+            Loading dashboard data
+          </div>
+
+          <h1 class="max-w-4xl font-display text-5xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white md:text-6xl lg:text-7xl">
+            A premium achievement dashboard for <span class="text-emerald-700 dark:text-emerald-300">oral health impact</span>.
+          </h1>
+
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+            Designed for Bahagian Kesihatan Pergigian Negeri Sabah to communicate trends, portfolio achievements, service performance, and strategic priorities with clarity, credibility, and executive polish.
+          </p>
+
+          <div class="mt-9 flex flex-col gap-4 sm:flex-row">
+            <a href="#dashboard" class="group inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-4 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-1 hover:bg-emerald-800">Explore Dashboard <i data-lucide="arrow-right" class="h-4 w-4 transition group-hover:translate-x-1"></i></a>
+            <a href="#achievements" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-extrabold text-slate-800 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500">View Achievements <i data-lucide="bar-chart-3" class="h-4 w-4"></i></a>
+          </div>
+
+          <div class="mt-10 grid max-w-2xl grid-cols-3 gap-3">
+            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+              <p id="heroOrallyFit" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
+              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Orally Fit Status</p>
+            </div>
+            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+              <p id="heroCariesFree" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
+              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Under-5 Caries-Free</p>
+            </div>
+            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+              <p id="heroFluoride" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
+              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Fluoridated Coverage</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal relative">
+          <div class="absolute -right-6 -top-6 h-36 w-36 rounded-full bg-emerald-300/40 blur-3xl"></div>
+          <div class="absolute -bottom-8 -left-8 h-48 w-48 rounded-full bg-slate-400/20 blur-3xl"></div>
+          <div class="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white p-4 shadow-premium dark:border-slate-800 dark:bg-slate-900">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80" alt="Professional healthcare dashboard workspace" class="h-72 w-full rounded-[1.5rem] object-cover md:h-96" />
+            <div class="absolute left-8 top-8 rounded-3xl border border-white/70 bg-white/90 p-4 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-950/85">
+              <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="activity" class="h-5 w-5"></i></div>
+                <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Portfolio Index</p><p id="portfolioIndex" class="text-xl font-extrabold text-slate-950 dark:text-white">Loading</p></div>
+              </div>
+            </div>
+            <div class="absolute bottom-8 right-8 w-64 rounded-3xl border border-white/70 bg-white/90 p-5 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-950/85">
+              <div class="mb-3 flex items-center justify-between"><p class="text-sm font-extrabold text-slate-950 dark:text-white">Latest Year</p><p id="latestYearBadge" class="text-sm font-bold text-emerald-700 dark:text-emerald-300">—</p></div>
+              <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div id="latestProgressBar" class="h-full w-0 rounded-full bg-emerald-600 transition-all duration-700"></div></div>
+              <p class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">Data is generated from the published Google Sheet CSV source.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div id="dataAlert" class="mb-6 hidden rounded-3xl border p-5 text-sm font-semibold"></div>
+
+        <div class="reveal mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Executive Dashboard</p>
+            <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">Portfolio achievement snapshot</h2>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">This section is powered by the `master_data` tab from your published Google Sheet CSV.</p>
+          </div>
+          <div id="yearFilterContainer" class="flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900"></div>
+        </div>
+
+        <div id="kpiGrid" class="grid gap-5 md:grid-cols-2 xl:grid-cols-4"></div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.45fr_0.55fr]">
+          <article class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div>
+                <h3 class="text-xl font-extrabold text-slate-950 dark:text-white">Achievement trend</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Automatically generated from yearly KPI values in Google Sheets.</p>
+              </div>
+              <div id="chartToggleContainer" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="relative h-80 overflow-hidden rounded-[1.5rem] bg-slate-50 p-4 dark:bg-slate-950">
+              <svg id="trendChart" class="h-full w-full" viewBox="0 0 900 320" role="img" aria-label="Achievement trend chart"></svg>
+            </div>
+          </article>
+
+          <article class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h3 class="text-xl font-extrabold text-slate-950 dark:text-white">Priority signals</h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Based on target gaps in the latest year.</p>
+            <div id="prioritySignals" class="mt-6 space-y-5"></div>
+            <div class="mt-7 rounded-3xl bg-emerald-50 p-5 dark:bg-emerald-900/20">
+              <p class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Strategic note</p>
+              <p class="mt-2 text-sm leading-6 text-emerald-900/75 dark:text-emerald-100/80">A strong dashboard separates achievement from risk. Decision-makers need gaps, trajectories, and action cues.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="achievements" class="bg-white py-20 dark:bg-slate-900/40">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="reveal mx-auto max-w-3xl text-center">
+          <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Portfolio Strengths</p>
+          <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">High-value sections for executive reporting</h2>
+          <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">Each section communicates performance, not merely data. The dashboard helps readers understand what improved, what needs attention, and what action follows.</p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 transition group-hover:scale-110 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="layout-dashboard" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Executive KPI Summary</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Headline cards for annual achievement, target gap, status, and portfolio direction.</p></article>
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-700 transition group-hover:scale-110 dark:bg-teal-900/40 dark:text-teal-300"><i data-lucide="line-chart" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Trend Intelligence</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Multi-year views distinguish genuine improvement from one-off fluctuations.</p></article>
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700 transition group-hover:scale-110 dark:bg-cyan-900/40 dark:text-cyan-300"><i data-lucide="map" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">District Comparison</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Structured views help identify high performers, outliers, and support needs.</p></article>
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-100 text-lime-700 transition group-hover:scale-110 dark:bg-lime-900/40 dark:text-lime-300"><i data-lucide="target" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Target Gap Analysis</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Shows how far each indicator is from target and where support should increase.</p></article>
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 transition group-hover:scale-110 dark:bg-amber-900/40 dark:text-amber-300"><i data-lucide="alert-triangle" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Risk & Constraint Layer</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Highlights constraints such as low fluoridation coverage, access barriers, or workforce limitations.</p></article>
+          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-200 text-slate-700 transition group-hover:scale-110 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="file-bar-chart" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Board-Ready Reporting</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Condenses complex data into a credible story for senior leadership and stakeholder briefings.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="insights" class="py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+          <div class="reveal">
+            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Interactive Layer</p>
+            <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">Focus the story by portfolio area</h2>
+            <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">Categories are generated from the `category` column in the Google Sheet.</p>
+            <div id="categoryTabButtons" class="mt-8 grid gap-3"></div>
+          </div>
+          <div class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-premium dark:border-slate-800 dark:bg-slate-900">
+            <div id="categoryTabContent" class="min-h-[420px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="py-20 bg-white dark:bg-slate-900/40">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
+          <div class="reveal rounded-[2rem] bg-slate-950 p-8 text-white shadow-premium dark:bg-slate-900">
+            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-300">Briefing Request</p>
+            <h2 class="mt-4 font-display text-4xl font-extrabold tracking-tight md:text-5xl">Make the data story sharper.</h2>
+            <p class="mt-5 text-base leading-8 text-slate-300">Use this section to collect stakeholder enquiries, dashboard access requests, or executive briefing requests. The form includes simple live validation and a success state.</p>
+            <div class="mt-10 grid gap-4">
+              <div class="flex gap-4 rounded-3xl bg-white/5 p-5"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300"><i data-lucide="mail" class="h-6 w-6"></i></div><div><p class="font-extrabold">Dashboard enquiry</p><p class="mt-1 text-sm leading-6 text-slate-300">Request for performance review, data presentation, or portfolio discussion.</p></div></div>
+              <div class="flex gap-4 rounded-3xl bg-white/5 p-5"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300"><i data-lucide="users" class="h-6 w-6"></i></div><div><p class="font-extrabold">Stakeholder-ready</p><p class="mt-1 text-sm leading-6 text-slate-300">Suitable for client viewing, leadership sessions, and official portfolio showcase.</p></div></div>
+            </div>
+          </div>
+
+          <form id="contactForm" class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-premium dark:border-slate-800 dark:bg-slate-900" novalidate>
+            <div id="formSuccess" class="mb-6 hidden rounded-3xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-100">
+              <div class="flex gap-3"><i data-lucide="check-circle-2" class="h-6 w-6"></i><div><p class="font-extrabold">Request received successfully.</p><p class="mt-1 text-sm">Thank you. The dashboard briefing request has been captured.</p></div></div>
+            </div>
+            <div class="grid gap-5 md:grid-cols-2">
+              <div><label for="name" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Full Name</label><input id="name" name="name" type="text" placeholder="Your name" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter your name.</p></div>
+              <div><label for="email" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Email</label><input id="email" name="email" type="email" placeholder="name@example.com" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter a valid email.</p></div>
+              <div><label for="organization" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Organization</label><input id="organization" name="organization" type="text" placeholder="Department / Agency" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter your organization.</p></div>
+              <div><label for="purpose" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Purpose</label><select id="purpose" name="purpose" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40"><option value="">Select purpose</option><option value="briefing">Executive briefing</option><option value="reporting">Portfolio reporting</option><option value="dashboard">Dashboard access</option><option value="collaboration">Collaboration</option></select><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please select a purpose.</p></div>
+              <div class="md:col-span-2"><label for="message" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Message</label><textarea id="message" name="message" rows="5" placeholder="Tell us what you would like to review..." class="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40"></textarea><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter a message of at least 10 characters.</p></div>
+            </div>
+            <button type="submit" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-1 hover:bg-emerald-800">Submit Request <i data-lucide="send" class="h-4 w-4"></i></button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-950">
+    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 lg:flex-row lg:items-center lg:px-8">
+      <div class="flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-white"><i data-lucide="shield-check" class="h-5 w-5"></i></div><div><p class="text-sm font-extrabold text-slate-950 dark:text-white">Bahagian Kesihatan Pergigian Negeri Sabah</p><p class="text-xs text-slate-500 dark:text-slate-400">Clean portfolio dashboard for achievement reporting.</p></div></div>
+      <div class="flex flex-wrap gap-4 text-sm font-semibold text-slate-500 dark:text-slate-400"><a href="#home" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Home</a><a href="#dashboard" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Dashboard</a><a href="#achievements" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Achievements</a><a href="#contact" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Contact</a></div>
+      <p class="text-sm text-slate-500 dark:text-slate-400">© <span id="year"></span> BKP Sabah. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    /**********************************************************************
+     * DATA SOURCE SETUP
+     * These are your published Google Sheet CSV links.
+     * The dashboard will load both links, merge the rows, and auto-generate
+     * KPI cards, year filters, chart buttons, priority signals, and category tabs.
+     **********************************************************************/
+    const CSV_URLS = [
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=1187962454&single=true&output=csv",
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=912084885&single=true&output=csv"
+    ];
+
+    const DEMO_ROWS = [
+      { year: "2024", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "46.10", target: "50", suffix: "%", status_text: "Baseline year", category: "School Dental Service", sort_order: "1" },
+      { year: "2025", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "47.87", target: "50", suffix: "%", status_text: "+1.77 pts vs previous", category: "School Dental Service", sort_order: "1" },
+      { year: "2026", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "50.20", target: "50", suffix: "%", status_text: "Projected improvement", category: "School Dental Service", sort_order: "1" },
+      { year: "2024", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "87.20", target: "90", suffix: "%", status_text: "-2.8 pts from target", category: "Early Childhood", sort_order: "2" },
+      { year: "2025", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "88.00", target: "90", suffix: "%", status_text: "-2.0 pts from target", category: "Early Childhood", sort_order: "2" },
+      { year: "2026", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "90.00", target: "90", suffix: "%", status_text: "Target scenario", category: "Early Childhood", sort_order: "2" },
+      { year: "2024", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "7.10", target: "100", suffix: "%", status_text: "Limited coverage", category: "Water Fluoridation", sort_order: "3" },
+      { year: "2025", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "7.31", target: "100", suffix: "%", status_text: "Strategic upgrade needed", category: "Water Fluoridation", sort_order: "3" },
+      { year: "2026", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "10.50", target: "100", suffix: "%", status_text: "Upgrade scenario", category: "Water Fluoridation", sort_order: "3" },
+      { year: "2024", kpi_key: "momentum", kpi_name: "Service Momentum", value: "68", target: "100", suffix: "%", status_text: "Moderate trajectory", category: "Portfolio", sort_order: "4" },
+      { year: "2025", kpi_key: "momentum", kpi_name: "Service Momentum", value: "76", target: "100", suffix: "%", status_text: "Positive trajectory", category: "Portfolio", sort_order: "4" },
+      { year: "2026", kpi_key: "momentum", kpi_name: "Service Momentum", value: "83", target: "100", suffix: "%", status_text: "High momentum scenario", category: "Portfolio", sort_order: "4" }
+    ];
+
+    let dashboardRows = [];
+    let chartYears = [];
+    let kpiKeys = [];
+    let activeYear = "";
+    let activeChart = "";
+    let activeCategory = "";
+
+    const iconMap = {
+      orallyFit: "smile-plus",
+      cariesFree: "baby",
+      fluoride: "droplets",
+      momentum: "trending-up"
+    };
+
+    const colorMap = {
+      orallyFit: "emerald",
+      cariesFree: "teal",
+      fluoride: "cyan",
+      momentum: "lime"
+    };
+
+    const iconClassMap = {
+      emerald: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+      teal: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+      cyan: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
+      lime: "bg-lime-100 text-lime-700 dark:bg-lime-900/40 dark:text-lime-300",
+      amber: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+      red: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
+    };
+
+    const signalClassMap = {
+      emerald: { text: "text-emerald-700 dark:text-emerald-300", bar: "bg-emerald-500" },
+      amber: { text: "text-amber-700 dark:text-amber-300", bar: "bg-amber-500" },
+      red: { text: "text-red-700 dark:text-red-300", bar: "bg-red-500" }
+    };
+
+    const badgeClassMap = {
+      connected: "mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-sm font-bold text-emerald-800 shadow-sm backdrop-blur dark:border-emerald-800/60 dark:bg-slate-900/80 dark:text-emerald-300",
+      demo: "mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-4 py-2 text-sm font-bold text-amber-800 shadow-sm backdrop-blur dark:border-amber-800/60 dark:bg-slate-900/80 dark:text-amber-300",
+      error: "mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/80 px-4 py-2 text-sm font-bold text-red-800 shadow-sm backdrop-blur dark:border-red-800/60 dark:bg-slate-900/80 dark:text-red-300"
+    };
+
+    const badgeDotMap = {
+      connected: "bg-emerald-500",
+      demo: "bg-amber-500",
+      error: "bg-red-500"
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      document.getElementById("year").textContent = new Date().getFullYear();
+      setupNavigation();
+      setupTheme();
+      setupRevealAnimations();
+      setupContactForm();
+      loadDashboardData();
+    });
+
+    function setupNavigation() {
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const mobileLinks = document.querySelectorAll(".mobile-link");
+
+      mobileMenuButton.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+        const icon = mobileMenu.classList.contains("hidden") ? "menu" : "x";
+        mobileMenuButton.innerHTML = `<i data-lucide="${icon}" class="h-5 w-5"></i><span class="sr-only">Toggle menu</span>`;
+        lucide.createIcons();
+      });
+
+      mobileLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenu.classList.add("hidden");
+          mobileMenuButton.innerHTML = '<i data-lucide="menu" class="h-5 w-5"></i><span class="sr-only">Open menu</span>';
+          lucide.createIcons();
+        });
+      });
+    }
+
+    function setupTheme() {
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("bkp-theme");
+
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        root.classList.add("dark");
+      }
+
+      const applyThemeIcon = () => {
+        const icon = root.classList.contains("dark") ? "sun" : "moon";
+        document.getElementById("themeToggle").innerHTML = `<i data-lucide="${icon}" class="h-5 w-5"></i><span class="sr-only">Toggle theme</span>`;
+        document.getElementById("mobileThemeToggle").innerHTML = `<i data-lucide="${icon}" class="h-4 w-4"></i> Theme`;
+        lucide.createIcons();
+      };
+
+      const toggleTheme = () => {
+        root.classList.toggle("dark");
+        localStorage.setItem("bkp-theme", root.classList.contains("dark") ? "dark" : "light");
+        applyThemeIcon();
+        renderChart(activeChart);
+      };
+
+      document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+      document.getElementById("mobileThemeToggle").addEventListener("click", toggleTheme);
+      applyThemeIcon();
+    }
+
+    function setupRevealAnimations() {
+      const reveals = document.querySelectorAll(".reveal");
+      reveals.forEach((element) => {
+        element.classList.add("opacity-0", "translate-y-8", "transition-all", "duration-700", "ease-out");
+      });
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("opacity-0", "translate-y-8");
+            entry.target.classList.add("opacity-100", "translate-y-0");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      reveals.forEach((element) => revealObserver.observe(element));
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentValue = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"' && insideQuotes && nextChar === '"') {
+          currentValue += '"';
+          i++;
+        } else if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+          currentRow.push(currentValue.trim());
+          currentValue = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+          if (currentValue || currentRow.length) {
+            currentRow.push(currentValue.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentValue = "";
+          }
+          if (char === "\r" && nextChar === "\n") i++;
+        } else {
+          currentValue += char;
+        }
+      }
+
+      if (currentValue || currentRow.length) currentRow.push(currentValue.trim()), rows.push(currentRow);
+      if (!rows.length) return [];
+
+      const headers = rows.shift().map((header) => header.trim());
+      return rows
+        .filter((row) => row.some((cell) => cell !== ""))
+        .map((row) => {
+          const obj = {};
+          headers.forEach((header, index) => obj[header] = row[index] || "");
+          return obj;
+        });
+    }
+
+    function normalizeRows(rows) {
+      return rows
+        .filter((row) => row.year && row.kpi_key && row.kpi_name)
+        .map((row) => ({
+          year: String(row.year).trim(),
+          kpi_key: String(row.kpi_key).trim(),
+          kpi_name: String(row.kpi_name).trim(),
+          value: Number(String(row.value).replace(/[^0-9.-]/g, "")),
+          target: Number(String(row.target).replace(/[^0-9.-]/g, "")),
+          suffix: row.suffix || "",
+          status_text: row.status_text || "No remarks",
+          category: row.category || "Portfolio",
+          sort_order: Number(row.sort_order || 999)
+        }))
+        .filter((row) => Number.isFinite(row.value));
+    }
+
+    async function loadDashboardData() {
+      const urls = Array.isArray(CSV_URLS)
+        ? CSV_URLS.filter((url) => typeof url === "string" && url.startsWith("https://"))
+        : [];
+
+      try {
+        if (urls.length) {
+          const csvResults = await Promise.allSettled(
+            urls.map(async (url) => {
+              const response = await fetch(url, { cache: "no-store" });
+              if (!response.ok) throw new Error(`CSV request failed for ${url}`);
+              return response.text();
+            })
+          );
+
+          const successfulCsvTexts = csvResults
+            .filter((result) => result.status === "fulfilled")
+            .map((result) => result.value);
+
+          if (!successfulCsvTexts.length) {
+            throw new Error("No CSV source could be loaded.");
+          }
+
+          const rawRows = successfulCsvTexts.flatMap((csvText) => parseCSV(csvText));
+          dashboardRows = normalizeRows(rawRows);
+          dashboardRows = deduplicateRows(dashboardRows);
+
+          if (!dashboardRows.length) {
+            throw new Error("CSV loaded but no valid rows were found. Check that columns include year, kpi_key, kpi_name, value, target, suffix, status_text, category, and sort_order.");
+          }
+
+          const failedCount = csvResults.filter((result) => result.status === "rejected").length;
+          if (failedCount > 0) {
+            setDataStatus("connected", `Connected to ${successfulCsvTexts.length} CSV source(s); ${failedCount} failed`);
+            showDataAlert("demo", `${successfulCsvTexts.length} CSV source(s) loaded successfully, but ${failedCount} source(s) could not be loaded. The dashboard is showing available data only.`);
+          } else {
+            setDataStatus("connected", `Connected to ${successfulCsvTexts.length} Google Sheet CSV source(s)`);
+          }
+        } else {
+          dashboardRows = normalizeRows(DEMO_ROWS);
+          setDataStatus("demo", "Demo data mode — add CSV links to CSV_URLS");
+          showDataAlert("demo", "This page is currently using sample data. Add at least one published Google Sheet CSV link in the CSV_URLS array.");
+        }
+      } catch (error) {
+        console.error(error);
+        dashboardRows = normalizeRows(DEMO_ROWS);
+        setDataStatus("error", "CSV failed — showing demo data");
+        showDataAlert("error", "Dashboard data could not be loaded from the CSV links. Please check that both Google Sheet tabs are published as CSV and that the column names match the dashboard template. Sample data is shown temporarily.");
+      }
+
+      initializeDashboardState();
+      renderDashboard();
+    }
+
+    function deduplicateRows(rows) {
+      const rowMap = new Map();
+
+      rows.forEach((row) => {
+        const key = `${row.year}__${row.kpi_key}`;
+        rowMap.set(key, row);
+      });
+
+      return Array.from(rowMap.values()).sort((a, b) => {
+        const yearDiff = Number(a.year) - Number(b.year);
+        if (yearDiff !== 0) return yearDiff;
+        return a.sort_order - b.sort_order;
+      });
+    }
+
+    function initializeDashboardState() {
+      chartYears = [...new Set(dashboardRows.map((row) => row.year))].sort((a, b) => Number(a) - Number(b));
+      kpiKeys = [...new Set(dashboardRows.map((row) => row.kpi_key))]
+        .sort((a, b) => getKpiMeta(a).sort_order - getKpiMeta(b).sort_order);
+      activeYear = chartYears[chartYears.length - 1] || "";
+      activeChart = kpiKeys[0] || "";
+      activeCategory = [...new Set(dashboardRows.map((row) => row.category))][0] || "Portfolio";
+    }
+
+    function renderDashboard() {
+      renderYearButtons();
+      renderKPICards();
+      renderChartButtons();
+      renderChart(activeChart);
+      renderPrioritySignals();
+      renderCategoryTabs();
+      updateHeroMetrics();
+      lucide.createIcons();
+    }
+
+    function setDataStatus(type, text) {
+      const badge = document.getElementById("dataStatusBadge");
+      const safeType = badgeClassMap[type] ? type : "demo";
+      badge.className = badgeClassMap[safeType];
+      badge.innerHTML = `<span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full ${badgeDotMap[safeType]} opacity-60"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full ${badgeDotMap[safeType]}"></span></span>${text}`;
+    }
+
+    function showDataAlert(type, text) {
+      const alert = document.getElementById("dataAlert");
+      const classes = type === "error"
+        ? "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-100"
+        : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-100";
+      alert.className = `mb-6 rounded-3xl border p-5 text-sm font-semibold ${classes}`;
+      alert.textContent = text;
+      alert.classList.remove("hidden");
+    }
+
+    function getRowsForYear(year) {
+      return dashboardRows.filter((row) => row.year === year).sort((a, b) => a.sort_order - b.sort_order);
+    }
+
+    function getKpiMeta(kpiKey) {
+      const matchingRows = dashboardRows.filter((row) => row.kpi_key === kpiKey);
+      const first = matchingRows.sort((a, b) => a.sort_order - b.sort_order)[0] || {};
+      return {
+        key: kpiKey,
+        name: first.kpi_name || kpiKey,
+        suffix: first.suffix || "",
+        sort_order: first.sort_order || 999,
+        icon: iconMap[kpiKey] || "bar-chart-3",
+        color: colorMap[kpiKey] || "emerald"
+      };
+    }
+
+    function formatValue(value, suffix) {
+      if (!Number.isFinite(value)) return "—";
+      const rounded = Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2).replace(/\.00$/, "");
+      return `${rounded}${suffix || ""}`;
+    }
+
+    function renderYearButtons() {
+      const container = document.getElementById("yearFilterContainer");
+      container.innerHTML = "";
+
+      chartYears.forEach((year) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = year;
+        button.className = year === activeYear
+          ? "rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition"
+          : "rounded-xl px-4 py-2 text-sm font-bold text-slate-500 transition hover:text-emerald-700 dark:text-slate-400";
+        button.addEventListener("click", () => {
+          activeYear = year;
+          renderYearButtons();
+          renderKPICards();
+          renderPrioritySignals();
+          renderCategoryTabs();
+          updateHeroMetrics();
+          lucide.createIcons();
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function renderKPICards() {
+      const grid = document.getElementById("kpiGrid");
+      const rows = getRowsForYear(activeYear);
+      grid.innerHTML = "";
+
+      rows.forEach((row) => {
+        const meta = getKpiMeta(row.kpi_key);
+        const gap = Number.isFinite(row.target) ? row.value - row.target : null;
+        const gapText = Number.isFinite(gap) ? `${gap >= 0 ? "+" : ""}${gap.toFixed(2).replace(/\.00$/, "")} pts vs target` : row.status_text;
+        const card = document.createElement("article");
+        card.className = "reveal rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-premium dark:border-slate-800 dark:bg-slate-900";
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-500 dark:text-slate-400">${row.kpi_name}</p>
+              <p class="mt-3 text-4xl font-extrabold text-slate-950 dark:text-white">${formatValue(row.value, row.suffix)}</p>
+            </div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl ${iconClassMap[meta.color] || iconClassMap.emerald}">
+              <i data-lucide="${meta.icon}" class="h-6 w-6"></i>
+            </div>
+          </div>
+          <p class="mt-5 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">${row.status_text || gapText}</p>
+          <p class="mt-3 text-xs font-semibold text-slate-400 dark:text-slate-500">Target: ${Number.isFinite(row.target) ? formatValue(row.target, row.suffix) : "Not set"}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderChartButtons() {
+      const container = document.getElementById("chartToggleContainer");
+      container.innerHTML = "";
+      kpiKeys.forEach((key) => {
+        const meta = getKpiMeta(key);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = meta.name;
+        button.className = key === activeChart
+          ? "rounded-xl bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white transition"
+          : "rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-300";
+        button.addEventListener("click", () => {
+          activeChart = key;
+          renderChartButtons();
+          renderChart(activeChart);
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function getChartSeries(kpiKey) {
+      const meta = getKpiMeta(kpiKey);
+      const values = chartYears.map((year) => {
+        const row = dashboardRows.find((item) => item.year === year && item.kpi_key === kpiKey);
+        return row ? row.value : 0;
+      });
+      const maxValue = Math.max(...values, 1);
+      const targetMax = Math.max(...dashboardRows.filter((row) => row.kpi_key === kpiKey).map((row) => row.target || 0), 1);
+      const max = Math.ceil(Math.max(maxValue, targetMax) * 1.15 / 10) * 10;
+      return { label: meta.name, values, suffix: meta.suffix, max };
+    }
+
+    function renderChart(kpiKey) {
+      if (!kpiKey) return;
+      const svg = document.getElementById("trendChart");
+      const isDark = document.documentElement.classList.contains("dark");
+      const data = getChartSeries(kpiKey);
+      if (!data.values.length) return;
+
+      const width = 900;
+      const height = 320;
+      const padding = { top: 34, right: 38, bottom: 48, left: 60 };
+      const innerWidth = width - padding.left - padding.right;
+      const innerHeight = height - padding.top - padding.bottom;
+      const denominator = Math.max(data.values.length - 1, 1);
+      const points = data.values.map((value, index) => {
+        const x = padding.left + (index / denominator) * innerWidth;
+        const y = padding.top + innerHeight - (value / data.max) * innerHeight;
+        return { x, y, value };
+      });
+
+      const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+      const areaPath = `${linePath} L ${points[points.length - 1].x} ${padding.top + innerHeight} L ${points[0].x} ${padding.top + innerHeight} Z`;
+      const gridColor = isDark ? "#1E293B" : "#E2E8F0";
+      const textColor = isDark ? "#CBD5E1" : "#64748B";
+      const titleColor = isDark ? "#FFFFFF" : "#0F172A";
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#059669" stop-opacity="0.30" /><stop offset="100%" stop-color="#059669" stop-opacity="0.02" /></linearGradient>
+          <filter id="chartGlow"><feGaussianBlur stdDeviation="4" result="coloredBlur" /><feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <text x="${padding.left}" y="22" fill="${titleColor}" font-size="16" font-weight="800">${data.label}</text>
+        ${[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+          const y = padding.top + innerHeight * ratio;
+          const value = Math.round(data.max * (1 - ratio));
+          return `<line x1="${padding.left}" x2="${width - padding.right}" y1="${y}" y2="${y}" stroke="${gridColor}" stroke-width="1" /><text x="12" y="${y + 4}" fill="${textColor}" font-size="12" font-weight="700">${value}${data.suffix}</text>`;
+        }).join("")}
+        <path d="${areaPath}" fill="url(#areaGradient)"></path>
+        <path d="${linePath}" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#chartGlow)"></path>
+        ${points.map((point, index) => `<g><circle cx="${point.x}" cy="${point.y}" r="7" fill="#ffffff" stroke="#059669" stroke-width="4"></circle><text x="${point.x}" y="${point.y - 17}" text-anchor="middle" fill="${titleColor}" font-size="12" font-weight="800">${formatValue(point.value, data.suffix)}</text><text x="${point.x}" y="${height - 18}" text-anchor="middle" fill="${textColor}" font-size="12" font-weight="800">${chartYears[index]}</text></g>`).join("")}
+      `;
+    }
+
+    function renderPrioritySignals() {
+      const container = document.getElementById("prioritySignals");
+      const rows = getRowsForYear(activeYear).slice(0, 4);
+      container.innerHTML = rows.map((row) => {
+        const achievement = Number.isFinite(row.target) && row.target > 0 ? Math.min((row.value / row.target) * 100, 100) : Math.min(row.value, 100);
+        const label = achievement >= 100 ? "Achieved" : achievement >= 90 ? "Near target" : "Needs attention";
+        const color = achievement >= 100 ? "emerald" : achievement >= 90 ? "amber" : "red";
+        const colorClasses = signalClassMap[color] || signalClassMap.emerald;
+        return `
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${row.kpi_name}</p>
+              <p class="text-sm font-extrabold ${colorClasses.text}">${label}</p>
+            </div>
+            <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full rounded-full ${colorClasses.bar} transition-all duration-700" style="width:${achievement}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCategoryTabs() {
+      const categories = [...new Set(dashboardRows.map((row) => row.category))];
+      if (!categories.includes(activeCategory)) activeCategory = categories[0] || "Portfolio";
+      const buttonContainer = document.getElementById("categoryTabButtons");
+      buttonContainer.innerHTML = "";
+
+      categories.forEach((category) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = category === activeCategory
+          ? "flex items-center justify-between rounded-2xl bg-emerald-700 px-5 py-4 text-left text-sm font-extrabold text-white transition"
+          : "flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left text-sm font-extrabold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200";
+        button.innerHTML = `${category}<i data-lucide="arrow-right" class="h-4 w-4"></i>`;
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderCategoryTabs();
+          lucide.createIcons();
+        });
+        buttonContainer.appendChild(button);
+      });
+
+      const content = document.getElementById("categoryTabContent");
+      const rows = getRowsForYear(activeYear).filter((row) => row.category === activeCategory);
+      const icon = rows[0] ? getKpiMeta(rows[0].kpi_key).icon : "bar-chart-3";
+
+      content.innerHTML = `
+        <div class="flex flex-col gap-7">
+          <div class="relative overflow-hidden rounded-[1.75rem] bg-slate-950 p-7 text-white">
+            <div class="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-emerald-400/20 blur-3xl"></div>
+            <div class="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-500/20 text-emerald-300"><i data-lucide="${icon}" class="h-8 w-8"></i></div>
+            <h3 class="relative mt-6 text-3xl font-extrabold">${activeCategory}</h3>
+            <p class="relative mt-4 max-w-2xl text-base leading-8 text-slate-300">Latest-year performance summary for ${activeCategory.toLowerCase()} indicators.</p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            ${rows.map((row) => `<div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950"><p class="text-sm font-extrabold text-slate-950 dark:text-white">${row.kpi_name}</p><p class="mt-2 text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${formatValue(row.value, row.suffix)}</p><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">${row.status_text}</p></div>`).join("")}
+          </div>
+          <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-800 dark:bg-emerald-900/20"><p class="text-sm font-extrabold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">Design recommendation</p><p class="mt-3 text-base font-semibold leading-8 text-emerald-950 dark:text-emerald-100">Use this section to explain the story behind the numbers, especially why performance changed and what action is needed next.</p></div>
+        </div>
+      `;
+    }
+
+    function updateHeroMetrics() {
+      const rows = getRowsForYear(activeYear);
+      const find = (key) => rows.find((row) => row.kpi_key === key);
+      const orally = find("orallyFit");
+      const caries = find("cariesFree");
+      const fluoride = find("fluoride");
+      const momentum = find("momentum");
+
+      document.getElementById("heroOrallyFit").textContent = orally ? formatValue(orally.value, orally.suffix) : "—";
+      document.getElementById("heroCariesFree").textContent = caries ? formatValue(caries.value, caries.suffix) : "—";
+      document.getElementById("heroFluoride").textContent = fluoride ? formatValue(fluoride.value, fluoride.suffix) : "—";
+      document.getElementById("latestYearBadge").textContent = activeYear || "—";
+
+      const portfolioValue = momentum ? Math.min(momentum.value, 100) : Math.round(rows.reduce((sum, row) => sum + row.value, 0) / Math.max(rows.length, 1));
+      document.getElementById("latestProgressBar").style.width = `${portfolioValue}%`;
+      document.getElementById("portfolioIndex").textContent = portfolioValue >= 80 ? "Strong" : portfolioValue >= 60 ? "Moderate" : "Watch";
+    }
+
+    function setupContactForm() {
+      const contactForm = document.getElementById("contactForm");
+      const formSuccess = document.getElementById("formSuccess");
+      const fields = contactForm.querySelectorAll("input, select, textarea");
+
+      function validateField(field) {
+        const error = field.parentElement.querySelector(".error-message");
+        let valid = true;
+        if (field.id === "email") valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
+        else if (field.id === "message") valid = field.value.trim().length >= 10;
+        else valid = field.value.trim().length > 0;
+
+        if (!valid) {
+          field.classList.add("border-red-400", "focus:border-red-400", "focus:ring-red-100");
+          if (error) error.classList.remove("hidden");
+        } else {
+          field.classList.remove("border-red-400", "focus:border-red-400", "focus:ring-red-100");
+          if (error) error.classList.add("hidden");
+        }
+        return valid;
+      }
+
+      fields.forEach((field) => {
+        field.addEventListener("input", () => validateField(field));
+        field.addEventListener("blur", () => validateField(field));
+      });
+
+      contactForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const valid = Array.from(fields).every((field) => validateField(field));
+        if (valid) {
+          formSuccess.classList.remove("hidden");
+          contactForm.reset();
+          formSuccess.scrollIntoView({ behavior: "smooth", block: "center" });
+          lucide.createIcons();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
