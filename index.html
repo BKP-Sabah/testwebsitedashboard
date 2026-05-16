@@ -370,13 +370,30 @@
 
     function inferUnitFromLabel(label) {
       if (/jumlah|bilangan|number|count/i.test(label)) return 'count';
-      if (/purata|mean|dmft|dft|dfx/i.test(label)) return 'mean';
+      if (/purata|mean|dmft|deft|dft|dfx/i.test(label)) return 'mean';
       if (/%|liputan|kedatangan|selesai|mbk|mbg|tpr|unmet|saringan|gigi/i.test(label)) return 'percent';
       return 'value';
     }
 
     function isLowerBetter(label) {
-      return /unmet|dmft|dft|dfx|karies|kerosakan|defaulter|tidak hadir/i.test(label);
+      const text = String(label || '');
+
+      // KPI seperti "bebas karies", "caries-free" atau "DMFT=0" ialah higher-is-better.
+      if (/bebas\s*karies|caries[-\s]*free|tanpa\s*karies|\b(dmft|deft|dft|dfx)\s*=?\s*0\b/i.test(text)) return false;
+
+      // Purata DMFT/dmft/deft/dft ialah indikator beban penyakit: semakin rendah semakin baik.
+      return /purata\s+(skor\s+)?(dmft|deft|dft|dfx)|mean\s+(score\s+)?(dmft|deft|dft|dfx)|\b(dmft|deft|dft)\b|unmet|kerosakan|defaulter|tidak\s+hadir|keciciran|prevalen(si)?\s+karies|kadar\s+karies|pengalaman\s+karies/i.test(text);
+    }
+
+    function isLowerBetterTrend(row) {
+      return /lower/i.test(String(row?.direction || '')) || isLowerBetter(row?.label || '');
+    }
+
+    function directionText(item) {
+      const lower = item?.lowerBetter || isLowerBetterTrend(item);
+      if (lower) return 'Semakin rendah semakin baik';
+      if (item?.isCount || /context/i.test(String(item?.direction || ''))) return 'Konteks jumlah/bilangan';
+      return 'Semakin tinggi semakin baik';
     }
 
     function parseSheet(rows) {
@@ -514,7 +531,7 @@
           code: iCode >= 0 && row[iCode] ? String(row[iCode]).trim() : makeKpiCode(row[iSection] || 'TREND', label),
           label,
           unit: iUnit >= 0 ? String(row[iUnit] || '').trim() : '',
-          direction: iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better',
+          direction: isLowerBetter(label) ? 'Lower better' : (iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better'),
           target: iTarget >= 0 && Number.isFinite(parseNum(row[iTarget])) ? parseNum(row[iTarget]) : '',
           interpretation: iInterpretation >= 0 ? String(row[iInterpretation] || '').trim() : 'Achievement',
           remarks: iRemarks >= 0 ? String(row[iRemarks] || '').trim() : '',
@@ -551,7 +568,7 @@
           map.set(code, {
             section, code, label,
             unit: iUnit >= 0 ? String(row[iUnit] || '').trim() : '',
-            direction: iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better',
+            direction: isLowerBetter(label) ? 'Lower better' : (iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better'),
             target: iTarget >= 0 && Number.isFinite(parseNum(row[iTarget])) ? parseNum(row[iTarget]) : '',
             interpretation: iInterpretation >= 0 ? String(row[iInterpretation] || '').trim() : 'Achievement',
             remarks: iRemarks >= 0 ? String(row[iRemarks] || '').trim() : '',
@@ -593,7 +610,7 @@
           code: makeKpiCode(currentSection, label),
           label,
           unit: matchingKpi ? (matchingKpi.unit === 'percent' ? '%' : matchingKpi.unit) : '',
-          direction: matchingKpi?.lowerBetter ? 'Lower better' : 'Higher better',
+          direction: (matchingKpi?.lowerBetter || isLowerBetter(label)) ? 'Lower better' : 'Higher better',
           target: matchingKpi && Number.isFinite(matchingKpi.target) ? matchingKpi.target : '',
           interpretation: matchingKpi?.isCount ? 'Service Volume' : 'Achievement',
           remarks: '',
@@ -723,7 +740,7 @@
     function getBestDistrict(kpi) {
       const pairs = DISTRICT_COLS.map(code => ({ code, value: kpi.values[code] })).filter(d => Number.isFinite(d.value));
       if (!pairs.length) return null;
-      pairs.sort((a, b) => kpi.lowerBetter ? a.value - b.value : b.value - a.value);
+      pairs.sort((a, b) => (kpi.lowerBetter || isLowerBetter(kpi.label)) ? a.value - b.value : b.value - a.value);
       return pairs[0];
     }
 
@@ -878,7 +895,7 @@
       const status = getStatus(kpi);
 
       document.getElementById('districtChartTitle').textContent = kpi.label;
-      document.getElementById('districtChartSub').textContent = `${section?.name || ''} | Nilai SBH: ${formatValue(kpi.values.SBH, kpi)} | Sasaran: ${Number.isFinite(kpi.target) ? formatValue(kpi.target, kpi) : 'Tiada'}`;
+      document.getElementById('districtChartSub').textContent = `${section?.name || ''} | Nilai SBH: ${formatValue(kpi.values.SBH, kpi)} | Sasaran: ${Number.isFinite(kpi.target) ? formatValue(kpi.target, kpi) : 'Tiada'} | ${directionText(kpi)}`;
       const statusBox = document.getElementById('selectedKpiStatus');
       statusBox.className = `rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.12em] ${statusClasses(status.color)}`;
       statusBox.textContent = status.label;
@@ -921,7 +938,7 @@
       const unit = String(row.unit || '').includes('%') ? '%' : row.unit;
 
       document.getElementById('trendTitle').textContent = row.label || 'Trend KPI';
-      document.getElementById('trendSub').textContent = `${row.section || 'Trend'} | ${row.direction || 'Direction not set'}${target !== null ? ` | Sasaran: ${formatValue(target, unit)}` : ''}`;
+      document.getElementById('trendSub').textContent = `${row.section || 'Trend'} | ${directionText(row)}${target !== null ? ` | Sasaran: ${formatValue(target, unit)}` : ''}`;
       renderTrendInsight(row, years, values, target, unit);
 
       const ctx = document.getElementById('trendChart');
@@ -960,7 +977,7 @@
       const first = valid[0];
       const last = valid[valid.length - 1];
       const change = last.value - first.value;
-      const lowerBetter = /lower/i.test(row.direction || '');
+      const lowerBetter = isLowerBetterTrend(row);
       const improved = lowerBetter ? change <= 0 : change >= 0;
       const targetStatus = target === null ? 'Sasaran tidak ditetapkan dalam tab trend.' : (lowerBetter ? last.value <= target : last.value >= target) ? 'Nilai terkini mencapai sasaran.' : 'Nilai terkini belum mencapai sasaran.';
       box.innerHTML = `
