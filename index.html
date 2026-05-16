@@ -457,8 +457,46 @@
         });
     }
 
+    function normalizeHeaderKey(key) {
+      return String(key || "")
+        .trim()
+        .toLowerCase()
+        .replace(/﻿/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    function standardizeSourceRow(row) {
+      const mapped = {};
+
+      Object.entries(row || {}).forEach(([key, value]) => {
+        mapped[normalizeHeaderKey(key)] = value;
+      });
+
+      const pick = (...keys) => {
+        for (const key of keys) {
+          const normalizedKey = normalizeHeaderKey(key);
+          if (mapped[normalizedKey] !== undefined && mapped[normalizedKey] !== "") return mapped[normalizedKey];
+        }
+        return "";
+      };
+
+      return {
+        year: pick("year", "tahun"),
+        kpi_key: pick("kpi_key", "kpikey", "key", "indicator_key", "kod_kpi", "kod_indikator"),
+        kpi_name: pick("kpi_name", "kpiname", "indicator", "indicator_name", "nama_kpi", "nama_indikator"),
+        value: pick("value", "achievement", "pencapaian", "nilai"),
+        target: pick("target", "sasaran"),
+        suffix: pick("suffix", "unit"),
+        status_text: pick("status_text", "status", "remarks", "remark", "catatan", "ulasan"),
+        category: pick("category", "kategori", "portfolio", "section"),
+        sort_order: pick("sort_order", "sort", "order", "susunan", "bil")
+      };
+    }
+
     function normalizeRows(rows) {
       return rows
+        .map((row) => standardizeSourceRow(row))
         .filter((row) => row.year && row.kpi_key && row.kpi_name)
         .map((row) => ({
           year: String(row.year).trim(),
@@ -474,6 +512,107 @@
         .filter((row) => Number.isFinite(row.value));
     }
 
+    function convertCsvUrlToGvizUrl(csvUrl) {
+      try {
+        const url = new URL(csvUrl);
+        const gid = url.searchParams.get("gid") || "0";
+        const publishedMatch = csvUrl.match(/\/spreadsheets\/d\/e\/([^/]+)/);
+        const normalMatch = csvUrl.match(/\/spreadsheets\/d\/([^/]+)/);
+
+        if (publishedMatch) {
+          return `https://docs.google.com/spreadsheets/d/e/${publishedMatch[1]}/gviz/tq?gid=${encodeURIComponent(gid)}&headers=1&tqx=out:json`;
+        }
+
+        if (normalMatch) {
+          return `https://docs.google.com/spreadsheets/d/${normalMatch[1]}/gviz/tq?gid=${encodeURIComponent(gid)}&headers=1&tqx=out:json`;
+        }
+      } catch (error) {
+        console.warn("Unable to convert CSV URL to Google Visualization URL", error);
+      }
+
+      return "";
+    }
+
+    function gvizResponseToRows(response) {
+      if (!response || response.status !== "ok" || !response.table) {
+        throw new Error("Google Visualization response was not valid.");
+      }
+
+      const headers = response.table.cols.map((col, index) => String(col.label || col.id || `column_${index}`).trim());
+
+      return response.table.rows.map((row) => {
+        const object = {};
+
+        headers.forEach((header, index) => {
+          const cell = row.c && row.c[index] ? row.c[index] : null;
+          object[header] = cell ? (cell.v ?? cell.f ?? "") : "";
+        });
+
+        return object;
+      });
+    }
+
+    function loadGvizWithScript(url) {
+      return new Promise((resolve, reject) => {
+        if (!url) {
+          reject(new Error("No Google Visualization URL available."));
+          return;
+        }
+
+        const script = document.createElement("script");
+        const previousGoogle = window.google;
+        window.google = window.google || {};
+        window.google.visualization = window.google.visualization || {};
+        window.google.visualization.Query = window.google.visualization.Query || {};
+
+        const previousSetResponse = window.google.visualization.Query.setResponse;
+        const timer = window.setTimeout(() => {
+          cleanup();
+          reject(new Error("Google Visualization request timed out."));
+        }, 12000);
+
+        function cleanup() {
+          window.clearTimeout(timer);
+          script.remove();
+          if (previousSetResponse) {
+            window.google.visualization.Query.setResponse = previousSetResponse;
+          }
+        }
+
+        window.google.visualization.Query.setResponse = (response) => {
+          cleanup();
+          resolve(response);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          if (!previousGoogle) delete window.google;
+          reject(new Error("Google Visualization script could not be loaded."));
+        };
+
+        const separator = url.includes("?") ? "&" : "?";
+        script.src = `${url}${separator}cacheBust=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadRowsFromGoogleSource(csvUrl) {
+      try {
+        const response = await fetch(csvUrl, { cache: "no-store", mode: "cors" });
+        if (!response.ok) throw new Error(`CSV request failed with status ${response.status}`);
+        const csvText = await response.text();
+        const csvRows = parseCSV(csvText);
+        if (csvRows.length) return { rows: csvRows, method: "CSV fetch" };
+        throw new Error("CSV source returned no rows.");
+      } catch (csvError) {
+        console.warn("CSV fetch failed. Trying Google Visualization fallback.", csvError);
+        const gvizUrl = convertCsvUrlToGvizUrl(csvUrl);
+        const response = await loadGvizWithScript(gvizUrl);
+        const rows = gvizResponseToRows(response);
+        return { rows, method: "Google Visualization fallback" };
+      }
+    }
+
     async function loadDashboardData() {
       const urls = Array.isArray(CSV_URLS)
         ? CSV_URLS.filter((url) => typeof url === "string" && url.startsWith("https://"))
@@ -481,36 +620,34 @@
 
       try {
         if (urls.length) {
-          const csvResults = await Promise.allSettled(
-            urls.map(async (url) => {
-              const response = await fetch(url, { cache: "no-store" });
-              if (!response.ok) throw new Error(`CSV request failed for ${url}`);
-              return response.text();
-            })
-          );
+          const sourceResults = [];
 
-          const successfulCsvTexts = csvResults
-            .filter((result) => result.status === "fulfilled")
-            .map((result) => result.value);
-
-          if (!successfulCsvTexts.length) {
-            throw new Error("No CSV source could be loaded.");
+          for (const url of urls) {
+            try {
+              sourceResults.push(await loadRowsFromGoogleSource(url));
+            } catch (error) {
+              console.error("Source failed:", url, error);
+              sourceResults.push({ rows: [], method: "failed", error });
+            }
           }
 
-          const rawRows = successfulCsvTexts.flatMap((csvText) => parseCSV(csvText));
+          const rawRows = sourceResults.flatMap((result) => result.rows);
           dashboardRows = normalizeRows(rawRows);
           dashboardRows = deduplicateRows(dashboardRows);
 
           if (!dashboardRows.length) {
-            throw new Error("CSV loaded but no valid rows were found. Check that columns include year, kpi_key, kpi_name, value, target, suffix, status_text, category, and sort_order.");
+            throw new Error("CSV/GViz loaded but no valid rows were found. Check that columns include year, kpi_key, kpi_name, value, target, suffix, status_text, category, and sort_order.");
           }
 
-          const failedCount = csvResults.filter((result) => result.status === "rejected").length;
+          const loadedCount = sourceResults.filter((result) => result.rows.length > 0).length;
+          const failedCount = sourceResults.length - loadedCount;
+          const methodList = [...new Set(sourceResults.filter((result) => result.rows.length > 0).map((result) => result.method))].join(" + ");
+
           if (failedCount > 0) {
-            setDataStatus("connected", `Connected to ${successfulCsvTexts.length} CSV source(s); ${failedCount} failed`);
-            showDataAlert("demo", `${successfulCsvTexts.length} CSV source(s) loaded successfully, but ${failedCount} source(s) could not be loaded. The dashboard is showing available data only.`);
+            setDataStatus("connected", `Connected to ${loadedCount} source(s); ${failedCount} failed`);
+            showDataAlert("demo", `${loadedCount} Google Sheet source(s) loaded using ${methodList}. ${failedCount} source(s) failed, so the dashboard is showing available data only.`);
           } else {
-            setDataStatus("connected", `Connected to ${successfulCsvTexts.length} Google Sheet CSV source(s)`);
+            setDataStatus("connected", `Connected to ${loadedCount} Google Sheet source(s)`);
           }
         } else {
           dashboardRows = normalizeRows(DEMO_ROWS);
@@ -521,7 +658,7 @@
         console.error(error);
         dashboardRows = normalizeRows(DEMO_ROWS);
         setDataStatus("error", "CSV failed — showing demo data");
-        showDataAlert("error", "Dashboard data could not be loaded from the CSV links. Please check that both Google Sheet tabs are published as CSV and that the column names match the dashboard template. Sample data is shown temporarily.");
+        showDataAlert("error", "Dashboard data could not be loaded from the Google Sheet links. Please check that the tabs are published and that the header row contains: year, kpi_key, kpi_name, value, target, suffix, status_text, category, sort_order. Sample data is shown temporarily.");
       }
 
       initializeDashboardState();
