@@ -1,987 +1,973 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="ms" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="High-end achievement dashboard for Bahagian Kesihatan Pergigian Negeri Sabah portfolio." />
-  <title>BKP Sabah Achievement Dashboard</title>
+  <meta name="description" content="Dashboard KPI Cawangan Penjagaan, Bahagian Kesihatan Pergigian Negeri Sabah." />
+  <title>Dashboard KPI Cawangan Penjagaan | BKP Sabah</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
+      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ["Inter", "sans-serif"],
-            display: ["Playfair Display", "serif"]
-          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            emeraldDeep: "#065F46",
-            slateCorporate: "#0F172A"
+            kkmBlue: '#0B3B75',
+            sabahTeal: '#007C89',
+            executiveNavy: '#0F172A',
+            officialGold: '#C69214'
           },
           boxShadow: {
-            premium: "0 24px 70px rgba(15, 23, 42, 0.12)",
-            glow: "0 24px 80px rgba(6, 95, 70, 0.22)"
+            soft: '0 18px 55px rgba(15, 23, 42, 0.10)',
+            panel: '0 10px 28px rgba(15, 23, 42, 0.08)'
           }
         }
       }
     };
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root { color-scheme: light; }
+    .glass { background: rgba(255,255,255,.84); backdrop-filter: blur(18px); }
+    .dark .glass { background: rgba(15,23,42,.84); }
+    .official-grid { background-image: radial-gradient(circle at top left, rgba(14,165,233,.14), transparent 28%), radial-gradient(circle at 85% 0%, rgba(16,185,129,.14), transparent 26%), linear-gradient(180deg, #f8fafc 0%, #eef6f7 45%, #f8fafc 100%); }
+    .dark .official-grid { background-image: radial-gradient(circle at top left, rgba(56,189,248,.14), transparent 28%), radial-gradient(circle at 85% 0%, rgba(16,185,129,.12), transparent 26%), linear-gradient(180deg, #020617 0%, #0f172a 52%, #020617 100%); }
+    .status-dot { width: .65rem; height: .65rem; border-radius: 999px; display: inline-block; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: white !important; color: #111827 !important; }
+      main { padding: 0 !important; }
+      .print-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #e5e7eb !important; }
+    }
+  </style>
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased transition-colors duration-500 dark:bg-slate-950 dark:text-slate-100">
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/20 bg-white/85 backdrop-blur-xl transition-all duration-300 dark:border-slate-800 dark:bg-slate-950/85">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8" aria-label="Primary navigation">
-      <a href="#home" class="group flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 transition-transform duration-300 group-hover:scale-105">
+<body class="official-grid min-h-screen text-slate-800 antialiased transition-colors duration-300 dark:text-slate-100">
+  <header class="sticky top-0 z-50 border-b border-white/40 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/85">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-kkmBlue to-sabahTeal text-white shadow-panel">
           <i data-lucide="shield-check" class="h-5 w-5"></i>
         </div>
         <div>
-          <p class="text-sm font-extrabold tracking-tight text-slate-950 dark:text-white">BKP Sabah</p>
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Achievement Portfolio</p>
+          <p class="text-sm font-black tracking-tight text-slate-950 dark:text-white">BKP Sabah</p>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">KPI Cawangan Penjagaan</p>
         </div>
       </a>
 
-      <div class="hidden items-center gap-8 lg:flex">
-        <a href="#dashboard" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Dashboard</a>
-        <a href="#achievements" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Achievements</a>
-        <a href="#insights" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Insights</a>
-        <a href="#contact" class="text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300">Contact</a>
+      <div class="hidden items-center gap-2 lg:flex">
+        <a href="#ringkasan" class="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-kkmBlue dark:text-slate-300 dark:hover:bg-slate-900">Ringkasan</a>
+        <a href="#prestasi" class="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-kkmBlue dark:text-slate-300 dark:hover:bg-slate-900">Prestasi</a>
+        <a href="#trend" class="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-kkmBlue dark:text-slate-300 dark:hover:bg-slate-900">Trend</a>
+        <a href="#risiko" class="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-kkmBlue dark:text-slate-300 dark:hover:bg-slate-900">Keutamaan</a>
       </div>
 
-      <div class="hidden items-center gap-3 lg:flex">
-        <button id="themeToggle" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500">
-          <i data-lucide="moon" class="h-5 w-5"></i>
-          <span class="sr-only">Toggle theme</span>
+      <div class="flex items-center gap-2">
+        <button id="refreshBtn" type="button" class="no-print hidden rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-extrabold text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-sabahTeal hover:text-sabahTeal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:inline-flex">
+          <i data-lucide="refresh-cw" class="mr-2 h-4 w-4"></i> Segar Semula
         </button>
-        <a href="#contact" class="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:bg-emerald-800">Request Briefing</a>
-      </div>
-
-      <button id="mobileMenuButton" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-sm transition lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-        <i data-lucide="menu" class="h-5 w-5"></i>
-        <span class="sr-only">Open menu</span>
-      </button>
-    </nav>
-
-    <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-5 py-5 shadow-xl dark:border-slate-800 dark:bg-slate-950 lg:hidden">
-      <div class="grid gap-3">
-        <a href="#dashboard" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Dashboard</a>
-        <a href="#achievements" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Achievements</a>
-        <a href="#insights" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Insights</a>
-        <a href="#contact" class="mobile-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900">Contact</a>
-        <button id="mobileThemeToggle" type="button" class="mt-2 flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">
+        <button id="printBtn" type="button" class="no-print hidden rounded-2xl bg-kkmBlue px-4 py-2 text-sm font-extrabold text-white shadow-panel hover:-translate-y-0.5 hover:bg-blue-900 sm:inline-flex">
+          <i data-lucide="printer" class="mr-2 h-4 w-4"></i> Cetak
+        </button>
+        <button id="themeToggle" type="button" class="no-print inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-sabahTeal hover:text-sabahTeal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
           <i data-lucide="moon" class="h-4 w-4"></i>
-          Theme
+          <span class="sr-only">Tukar mod warna</span>
         </button>
       </div>
-    </div>
+    </nav>
   </header>
 
-  <main>
-    <section id="home" class="relative isolate overflow-hidden pt-32 lg:pt-40">
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.20),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(15,23,42,0.10),transparent_30%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.16),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(148,163,184,0.08),transparent_30%)]"></div>
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-28">
-        <div class="reveal">
-          <div id="dataStatusBadge" class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-4 py-2 text-sm font-bold text-amber-800 shadow-sm backdrop-blur dark:border-amber-800/60 dark:bg-slate-900/80 dark:text-amber-300">
-            <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-60"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500"></span></span>
-            Loading dashboard data
+  <main id="top" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <section class="print-card overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-950">
+      <div class="grid gap-6 p-6 lg:grid-cols-[1.35fr_.65fr] lg:p-8">
+        <div>
+          <div class="mb-5 flex flex-wrap items-center gap-3">
+            <span id="sourceBadge" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-amber-800 dark:border-amber-900/80 dark:bg-amber-950/50 dark:text-amber-200">
+              <span class="status-dot bg-amber-500"></span> Memuatkan data
+            </span>
+            <span id="periodBadge" class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Tempoh: —</span>
           </div>
-
-          <h1 class="max-w-4xl font-display text-5xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white md:text-6xl lg:text-7xl">
-            A premium achievement dashboard for <span class="text-emerald-700 dark:text-emerald-300">oral health impact</span>.
+          <h1 class="max-w-4xl text-3xl font-black leading-tight tracking-tight text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
+            Dashboard KPI <span class="text-sabahTeal dark:text-cyan-300">Cawangan Penjagaan</span>
           </h1>
-
-          <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-            Designed for Bahagian Kesihatan Pergigian Negeri Sabah to communicate trends, portfolio achievements, service performance, and strategic priorities with clarity, credibility, and executive polish.
+          <p class="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
+            Bahagian Kesihatan Pergigian Negeri Sabah. Paparan ini menggunakan sumber data langsung yang sama daripada dashboard semasa dan disusun semula untuk bacaan eksekutif, pemantauan daerah serta tindakan susulan.
           </p>
-
-          <div class="mt-9 flex flex-col gap-4 sm:flex-row">
-            <a href="#dashboard" class="group inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-4 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-1 hover:bg-emerald-800">Explore Dashboard <i data-lucide="arrow-right" class="h-4 w-4 transition group-hover:translate-x-1"></i></a>
-            <a href="#achievements" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-extrabold text-slate-800 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500">View Achievements <i data-lucide="bar-chart-3" class="h-4 w-4"></i></a>
-          </div>
-
-          <div class="mt-10 grid max-w-2xl grid-cols-3 gap-3">
-            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
-              <p id="heroOrallyFit" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
-              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Orally Fit Status</p>
-            </div>
-            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
-              <p id="heroCariesFree" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
-              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Under-5 Caries-Free</p>
-            </div>
-            <div class="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
-              <p id="heroFluoride" class="text-2xl font-extrabold text-slate-950 dark:text-white">—</p>
-              <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Fluoridated Coverage</p>
-            </div>
+          <div class="mt-6 flex flex-wrap gap-3 text-sm font-bold">
+            <a href="#prestasi" class="inline-flex items-center gap-2 rounded-2xl bg-kkmBlue px-5 py-3 text-white shadow-panel hover:-translate-y-0.5 hover:bg-blue-900">Lihat Prestasi <i data-lucide="arrow-right" class="h-4 w-4"></i></a>
+            <a href="#risiko" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-sabahTeal hover:text-sabahTeal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Fokus Keutamaan <i data-lucide="alert-triangle" class="h-4 w-4"></i></a>
           </div>
         </div>
 
-        <div class="reveal relative">
-          <div class="absolute -right-6 -top-6 h-36 w-36 rounded-full bg-emerald-300/40 blur-3xl"></div>
-          <div class="absolute -bottom-8 -left-8 h-48 w-48 rounded-full bg-slate-400/20 blur-3xl"></div>
-          <div class="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white p-4 shadow-premium dark:border-slate-800 dark:bg-slate-900">
-            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80" alt="Professional healthcare dashboard workspace" class="h-72 w-full rounded-[1.5rem] object-cover md:h-96" />
-            <div class="absolute left-8 top-8 rounded-3xl border border-white/70 bg-white/90 p-4 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-950/85">
-              <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="activity" class="h-5 w-5"></i></div>
-                <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Portfolio Index</p><p id="portfolioIndex" class="text-xl font-extrabold text-slate-950 dark:text-white">Loading</p></div>
+        <div class="rounded-[1.6rem] bg-gradient-to-br from-slate-950 to-kkmBlue p-6 text-white shadow-panel">
+          <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">Status Data</p>
+          <div class="mt-5 space-y-4">
+            <div class="rounded-3xl bg-white/10 p-4">
+              <p class="text-xs font-semibold text-slate-300">Tarikh kemaskini</p>
+              <p id="updatedText" class="mt-1 text-2xl font-black">—</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-3xl bg-white/10 p-4">
+                <p class="text-xs font-semibold text-slate-300">Kategori</p>
+                <p id="sectionCount" class="mt-1 text-2xl font-black">—</p>
+              </div>
+              <div class="rounded-3xl bg-white/10 p-4">
+                <p class="text-xs font-semibold text-slate-300">Indikator</p>
+                <p id="kpiCount" class="mt-1 text-2xl font-black">—</p>
               </div>
             </div>
-            <div class="absolute bottom-8 right-8 w-64 rounded-3xl border border-white/70 bg-white/90 p-5 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-950/85">
-              <div class="mb-3 flex items-center justify-between"><p class="text-sm font-extrabold text-slate-950 dark:text-white">Latest Year</p><p id="latestYearBadge" class="text-sm font-bold text-emerald-700 dark:text-emerald-300">—</p></div>
-              <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div id="latestProgressBar" class="h-full w-0 rounded-full bg-emerald-600 transition-all duration-700"></div></div>
-              <p class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">Data is generated from the published Google Sheet CSV source.</p>
-            </div>
+            <p class="text-xs leading-5 text-slate-300">Nota: Paparan sasaran bergantung kepada baris “Sasaran” dalam Google Sheet.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="dashboard" class="py-20">
-      <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div id="dataAlert" class="mb-6 hidden rounded-3xl border p-5 text-sm font-semibold"></div>
+    <div id="dataAlert" class="mt-6 hidden rounded-3xl border p-5 text-sm font-semibold"></div>
 
-        <div class="reveal mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <section id="ringkasan" class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <article class="print-card rounded-[1.5rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="flex items-start justify-between gap-3">
+          <div><p class="text-sm font-extrabold text-slate-500 dark:text-slate-400">KPI Mencapai Sasaran</p><p id="achievedCard" class="mt-2 text-3xl font-black text-slate-950 dark:text-white">—</p></div>
+          <div class="rounded-2xl bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="badge-check" class="h-6 w-6"></i></div>
+        </div>
+        <p id="achievedSub" class="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">—</p>
+      </article>
+      <article class="print-card rounded-[1.5rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="flex items-start justify-between gap-3">
+          <div><p class="text-sm font-extrabold text-slate-500 dark:text-slate-400">Perlu Perhatian</p><p id="attentionCard" class="mt-2 text-3xl font-black text-slate-950 dark:text-white">—</p></div>
+          <div class="rounded-2xl bg-red-100 p-3 text-red-700 dark:bg-red-900/30 dark:text-red-300"><i data-lucide="siren" class="h-6 w-6"></i></div>
+        </div>
+        <p class="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">KPI dengan jurang ketara daripada sasaran</p>
+      </article>
+      <article class="print-card rounded-[1.5rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="flex items-start justify-between gap-3">
+          <div><p class="text-sm font-extrabold text-slate-500 dark:text-slate-400">Purata Pencapaian Negeri</p><p id="avgCard" class="mt-2 text-3xl font-black text-slate-950 dark:text-white">—</p></div>
+          <div class="rounded-2xl bg-cyan-100 p-3 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300"><i data-lucide="activity" class="h-6 w-6"></i></div>
+        </div>
+        <p class="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">Bagi KPI yang mempunyai sasaran sahaja</p>
+      </article>
+      <article class="print-card rounded-[1.5rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="flex items-start justify-between gap-3">
+          <div><p class="text-sm font-extrabold text-slate-500 dark:text-slate-400">Daerah Dipantau</p><p id="districtCard" class="mt-2 text-3xl font-black text-slate-950 dark:text-white">10</p></div>
+          <div class="rounded-2xl bg-blue-100 p-3 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"><i data-lucide="map" class="h-6 w-6"></i></div>
+        </div>
+        <p class="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">Termasuk ringkasan negeri SBH</p>
+      </article>
+    </section>
+
+    <section id="prestasi" class="mt-8 grid gap-6 lg:grid-cols-[300px_1fr]">
+      <aside class="print-card rounded-[1.6rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="mb-5 flex items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Executive Dashboard</p>
-            <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">Portfolio achievement snapshot</h2>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">This section is powered by the `master_data` tab from your published Google Sheet CSV.</p>
+            <p class="text-xs font-black uppercase tracking-[0.18em] text-sabahTeal dark:text-cyan-300">Kategori</p>
+            <h2 class="mt-1 text-lg font-black text-slate-950 dark:text-white">Pilih Program</h2>
           </div>
-          <div id="yearFilterContainer" class="flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900"></div>
+          <i data-lucide="layers-3" class="h-5 w-5 text-slate-400"></i>
         </div>
+        <div id="sectionTabs" class="space-y-2"></div>
+      </aside>
 
-        <div id="kpiGrid" class="grid gap-5 md:grid-cols-2 xl:grid-cols-4"></div>
+      <div class="space-y-6">
+        <article class="print-card rounded-[1.6rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+          <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p class="text-xs font-black uppercase tracking-[0.18em] text-sabahTeal dark:text-cyan-300">Prestasi Semasa</p>
+              <h2 id="activeSectionTitle" class="mt-1 text-2xl font-black text-slate-950 dark:text-white">—</h2>
+              <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Kad KPI dijana secara automatik daripada baris data dan sasaran dalam Google Sheet.</p>
+            </div>
+            <div id="kpiPicker" class="flex max-w-full gap-2 overflow-x-auto pb-1"></div>
+          </div>
+          <div id="kpiCards" class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+        </article>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-[1.45fr_0.55fr]">
-          <article class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div>
-                <h3 class="text-xl font-extrabold text-slate-950 dark:text-white">Achievement trend</h3>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Automatically generated from yearly KPI values in Google Sheets.</p>
-              </div>
-              <div id="chartToggleContainer" class="flex flex-wrap gap-2"></div>
+        <article class="print-card rounded-[1.6rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+          <div class="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-center">
+            <div>
+              <h3 id="districtChartTitle" class="text-xl font-black text-slate-950 dark:text-white">Perbandingan Daerah</h3>
+              <p id="districtChartSub" class="mt-1 text-sm text-slate-500 dark:text-slate-400">—</p>
             </div>
-            <div class="relative h-80 overflow-hidden rounded-[1.5rem] bg-slate-50 p-4 dark:bg-slate-950">
-              <svg id="trendChart" class="h-full w-full" viewBox="0 0 900 320" role="img" aria-label="Achievement trend chart"></svg>
-            </div>
-          </article>
-
-          <article class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h3 class="text-xl font-extrabold text-slate-950 dark:text-white">Priority signals</h3>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Based on target gaps in the latest year.</p>
-            <div id="prioritySignals" class="mt-6 space-y-5"></div>
-            <div class="mt-7 rounded-3xl bg-emerald-50 p-5 dark:bg-emerald-900/20">
-              <p class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Strategic note</p>
-              <p class="mt-2 text-sm leading-6 text-emerald-900/75 dark:text-emerald-100/80">A strong dashboard separates achievement from risk. Decision-makers need gaps, trajectories, and action cues.</p>
-            </div>
-          </article>
-        </div>
+            <div id="selectedKpiStatus" class="rounded-full px-4 py-2 text-xs font-black uppercase tracking-[0.12em]"></div>
+          </div>
+          <div class="relative h-[360px]"><canvas id="districtChart"></canvas></div>
+        </article>
       </div>
     </section>
 
-    <section id="achievements" class="bg-white py-20 dark:bg-slate-900/40">
-      <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div class="reveal mx-auto max-w-3xl text-center">
-          <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Portfolio Strengths</p>
-          <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">High-value sections for executive reporting</h2>
-          <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">Each section communicates performance, not merely data. The dashboard helps readers understand what improved, what needs attention, and what action follows.</p>
+    <section id="trend" class="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <article class="print-card rounded-[1.6rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-black uppercase tracking-[0.18em] text-sabahTeal dark:text-cyan-300">Trend Negeri</p>
+            <h2 id="trendTitle" class="mt-1 text-2xl font-black text-slate-950 dark:text-white">Trend KPI</h2>
+            <p id="trendSub" class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Menggunakan tab trend daripada sumber dashboard semasa.</p>
+          </div>
+          <select id="trendSelect" class="no-print w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-sabahTeal focus:ring-4 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 md:w-80"></select>
         </div>
+        <div class="relative h-[360px]"><canvas id="trendChart"></canvas></div>
+      </article>
 
-        <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 transition group-hover:scale-110 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="layout-dashboard" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Executive KPI Summary</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Headline cards for annual achievement, target gap, status, and portfolio direction.</p></article>
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-700 transition group-hover:scale-110 dark:bg-teal-900/40 dark:text-teal-300"><i data-lucide="line-chart" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Trend Intelligence</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Multi-year views distinguish genuine improvement from one-off fluctuations.</p></article>
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700 transition group-hover:scale-110 dark:bg-cyan-900/40 dark:text-cyan-300"><i data-lucide="map" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">District Comparison</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Structured views help identify high performers, outliers, and support needs.</p></article>
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-100 text-lime-700 transition group-hover:scale-110 dark:bg-lime-900/40 dark:text-lime-300"><i data-lucide="target" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Target Gap Analysis</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Shows how far each indicator is from target and where support should increase.</p></article>
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 transition group-hover:scale-110 dark:bg-amber-900/40 dark:text-amber-300"><i data-lucide="alert-triangle" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Risk & Constraint Layer</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Highlights constraints such as low fluoridation coverage, access barriers, or workforce limitations.</p></article>
-          <article class="reveal group rounded-[2rem] border border-slate-200 bg-slate-50 p-7 transition hover:-translate-y-2 hover:border-emerald-200 hover:bg-white hover:shadow-premium dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700 dark:hover:bg-slate-900"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-200 text-slate-700 transition group-hover:scale-110 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="file-bar-chart" class="h-7 w-7"></i></div><h3 class="mt-6 text-xl font-extrabold text-slate-950 dark:text-white">Board-Ready Reporting</h3><p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Condenses complex data into a credible story for senior leadership and stakeholder briefings.</p></article>
-        </div>
-      </div>
+      <aside class="print-card rounded-[1.6rem] border border-white/70 bg-white p-5 shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <p class="text-xs font-black uppercase tracking-[0.18em] text-sabahTeal dark:text-cyan-300">Interpretasi</p>
+        <h3 class="mt-1 text-xl font-black text-slate-950 dark:text-white">Bacaan Eksekutif</h3>
+        <div id="trendInsight" class="mt-5 space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300"></div>
+      </aside>
     </section>
 
-    <section id="insights" class="py-20">
-      <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          <div class="reveal">
-            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">Interactive Layer</p>
-            <h2 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">Focus the story by portfolio area</h2>
-            <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">Categories are generated from the `category` column in the Google Sheet.</p>
-            <div id="categoryTabButtons" class="mt-8 grid gap-3"></div>
-          </div>
-          <div class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-premium dark:border-slate-800 dark:bg-slate-900">
-            <div id="categoryTabContent" class="min-h-[420px]"></div>
-          </div>
+    <section id="risiko" class="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
+      <article class="print-card overflow-hidden rounded-[1.6rem] border border-white/70 bg-white shadow-panel dark:border-slate-800 dark:bg-slate-950">
+        <div class="border-b border-slate-100 p-5 dark:border-slate-800">
+          <p class="text-xs font-black uppercase tracking-[0.18em] text-sabahTeal dark:text-cyan-300">Keutamaan Tindakan</p>
+          <h2 class="mt-1 text-2xl font-black text-slate-950 dark:text-white">Senarai KPI memerlukan perhatian</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Disusun berdasarkan jurang pencapaian negeri berbanding sasaran. KPI jumlah/bilangan dipaparkan sebagai konteks, bukan prestasi sasaran.</p>
         </div>
-      </div>
-    </section>
-
-    <section id="contact" class="py-20 bg-white dark:bg-slate-900/40">
-      <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div class="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
-          <div class="reveal rounded-[2rem] bg-slate-950 p-8 text-white shadow-premium dark:bg-slate-900">
-            <p class="text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-300">Briefing Request</p>
-            <h2 class="mt-4 font-display text-4xl font-extrabold tracking-tight md:text-5xl">Make the data story sharper.</h2>
-            <p class="mt-5 text-base leading-8 text-slate-300">Use this section to collect stakeholder enquiries, dashboard access requests, or executive briefing requests. The form includes simple live validation and a success state.</p>
-            <div class="mt-10 grid gap-4">
-              <div class="flex gap-4 rounded-3xl bg-white/5 p-5"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300"><i data-lucide="mail" class="h-6 w-6"></i></div><div><p class="font-extrabold">Dashboard enquiry</p><p class="mt-1 text-sm leading-6 text-slate-300">Request for performance review, data presentation, or portfolio discussion.</p></div></div>
-              <div class="flex gap-4 rounded-3xl bg-white/5 p-5"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300"><i data-lucide="users" class="h-6 w-6"></i></div><div><p class="font-extrabold">Stakeholder-ready</p><p class="mt-1 text-sm leading-6 text-slate-300">Suitable for client viewing, leadership sessions, and official portfolio showcase.</p></div></div>
-            </div>
-          </div>
-
-          <form id="contactForm" class="reveal rounded-[2rem] border border-slate-200 bg-white p-6 shadow-premium dark:border-slate-800 dark:bg-slate-900" novalidate>
-            <div id="formSuccess" class="mb-6 hidden rounded-3xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-100">
-              <div class="flex gap-3"><i data-lucide="check-circle-2" class="h-6 w-6"></i><div><p class="font-extrabold">Request received successfully.</p><p class="mt-1 text-sm">Thank you. The dashboard briefing request has been captured.</p></div></div>
-            </div>
-            <div class="grid gap-5 md:grid-cols-2">
-              <div><label for="name" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Full Name</label><input id="name" name="name" type="text" placeholder="Your name" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter your name.</p></div>
-              <div><label for="email" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Email</label><input id="email" name="email" type="email" placeholder="name@example.com" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter a valid email.</p></div>
-              <div><label for="organization" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Organization</label><input id="organization" name="organization" type="text" placeholder="Department / Agency" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40" /><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter your organization.</p></div>
-              <div><label for="purpose" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Purpose</label><select id="purpose" name="purpose" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40"><option value="">Select purpose</option><option value="briefing">Executive briefing</option><option value="reporting">Portfolio reporting</option><option value="dashboard">Dashboard access</option><option value="collaboration">Collaboration</option></select><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please select a purpose.</p></div>
-              <div class="md:col-span-2"><label for="message" class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Message</label><textarea id="message" name="message" rows="5" placeholder="Tell us what you would like to review..." class="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-900/40"></textarea><p class="error-message mt-2 hidden text-xs font-bold text-red-600">Please enter a message of at least 10 characters.</p></div>
-            </div>
-            <button type="submit" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-1 hover:bg-emerald-800">Submit Request <i data-lucide="send" class="h-4 w-4"></i></button>
-          </form>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-100 text-sm dark:divide-slate-800">
+            <thead class="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <tr>
+                <th class="px-5 py-4 text-left font-black">Kategori</th>
+                <th class="px-5 py-4 text-left font-black">KPI</th>
+                <th class="px-5 py-4 text-right font-black">SBH</th>
+                <th class="px-5 py-4 text-right font-black">Sasaran</th>
+                <th class="px-5 py-4 text-left font-black">Status</th>
+              </tr>
+            </thead>
+            <tbody id="riskTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
         </div>
-      </div>
+      </article>
+
+      <aside class="print-card rounded-[1.6rem] border border-white/70 bg-slate-950 p-5 text-white shadow-panel dark:border-slate-800">
+        <p class="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">Cadangan Penggunaan</p>
+        <h3 class="mt-1 text-xl font-black">Untuk Mesyuarat / Pembentangan</h3>
+        <div class="mt-5 space-y-4 text-sm leading-6 text-slate-300">
+          <p><span class="font-black text-white">1.</span> Mulakan dengan ringkasan negeri: KPI capai sasaran, KPI perhatian dan tarikh data.</p>
+          <p><span class="font-black text-white">2.</span> Pilih kategori program untuk melihat KPI utama dan variasi daerah.</p>
+          <p><span class="font-black text-white">3.</span> Gunakan jadual keutamaan untuk meminta tindakan pembetulan atau sokongan daerah.</p>
+        </div>
+        <div class="mt-6 rounded-3xl bg-white/10 p-4">
+          <p class="text-xs font-black uppercase tracking-[0.16em] text-cyan-300">Peringatan</p>
+          <p class="mt-2 text-sm leading-6 text-slate-300">Pastikan tafsiran dibuat bersama konteks operasi, liputan perkhidmatan, tenaga kerja dan kualiti data.</p>
+        </div>
+      </aside>
     </section>
   </main>
 
-  <footer class="border-t border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-950">
-    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 lg:flex-row lg:items-center lg:px-8">
-      <div class="flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-white"><i data-lucide="shield-check" class="h-5 w-5"></i></div><div><p class="text-sm font-extrabold text-slate-950 dark:text-white">Bahagian Kesihatan Pergigian Negeri Sabah</p><p class="text-xs text-slate-500 dark:text-slate-400">Clean portfolio dashboard for achievement reporting.</p></div></div>
-      <div class="flex flex-wrap gap-4 text-sm font-semibold text-slate-500 dark:text-slate-400"><a href="#home" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Home</a><a href="#dashboard" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Dashboard</a><a href="#achievements" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Achievements</a><a href="#contact" class="transition hover:text-emerald-700 dark:hover:text-emerald-300">Contact</a></div>
-      <p class="text-sm text-slate-500 dark:text-slate-400">© <span id="year"></span> BKP Sabah. All rights reserved.</p>
+  <footer class="mt-10 border-t border-white/60 bg-white/75 py-8 text-center text-sm font-semibold text-slate-500 backdrop-blur dark:border-slate-800 dark:bg-slate-950/75 dark:text-slate-400">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p id="lastUpdatedFooter">Tarikh kemaskini: —</p>
+      <p class="mt-2">Copyright © Bahagian Kesihatan Pergigian Negeri Sabah. All rights reserved.</p>
     </div>
   </footer>
 
   <script>
-    "use strict";
+    'use strict';
 
-    /**********************************************************************
-     * DATA SOURCE SETUP
-     * These are your published Google Sheet CSV links.
-     * The dashboard will load both links, merge the rows, and auto-generate
-     * KPI cards, year filters, chart buttons, priority signals, and category tabs.
-     **********************************************************************/
-    const CSV_URLS = [
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=1187962454&single=true&output=csv",
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=912084885&single=true&output=csv"
-    ];
+    // ================================================================
+    // LIVE DASHBOARD DATA SOURCES — maintained from current live page
+    // ================================================================
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=1187962454&single=true&output=csv';
+    const TREND_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQktvvtw-4zR_HmPaTQCtr9A4VqY7nuQZFHmedXayjc42QljPSzuDzTDhIGEjHwinozXV-fWhTpN7JH/pub?gid=912084885&single=true&output=csv';
+    const TREND_YEAR_START = 2023;
+    const TREND_YEAR_END = 2026;
 
-    const DEMO_ROWS = [
-      { year: "2024", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "46.10", target: "50", suffix: "%", status_text: "Baseline year", category: "School Dental Service", sort_order: "1" },
-      { year: "2025", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "47.87", target: "50", suffix: "%", status_text: "+1.77 pts vs previous", category: "School Dental Service", sort_order: "1" },
-      { year: "2026", kpi_key: "orallyFit", kpi_name: "Orally Fit Status", value: "50.20", target: "50", suffix: "%", status_text: "Projected improvement", category: "School Dental Service", sort_order: "1" },
-      { year: "2024", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "87.20", target: "90", suffix: "%", status_text: "-2.8 pts from target", category: "Early Childhood", sort_order: "2" },
-      { year: "2025", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "88.00", target: "90", suffix: "%", status_text: "-2.0 pts from target", category: "Early Childhood", sort_order: "2" },
-      { year: "2026", kpi_key: "cariesFree", kpi_name: "Under-5 Caries-Free", value: "90.00", target: "90", suffix: "%", status_text: "Target scenario", category: "Early Childhood", sort_order: "2" },
-      { year: "2024", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "7.10", target: "100", suffix: "%", status_text: "Limited coverage", category: "Water Fluoridation", sort_order: "3" },
-      { year: "2025", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "7.31", target: "100", suffix: "%", status_text: "Strategic upgrade needed", category: "Water Fluoridation", sort_order: "3" },
-      { year: "2026", kpi_key: "fluoride", kpi_name: "Fluoridated Coverage", value: "10.50", target: "100", suffix: "%", status_text: "Upgrade scenario", category: "Water Fluoridation", sort_order: "3" },
-      { year: "2024", kpi_key: "momentum", kpi_name: "Service Momentum", value: "68", target: "100", suffix: "%", status_text: "Moderate trajectory", category: "Portfolio", sort_order: "4" },
-      { year: "2025", kpi_key: "momentum", kpi_name: "Service Momentum", value: "76", target: "100", suffix: "%", status_text: "Positive trajectory", category: "Portfolio", sort_order: "4" },
-      { year: "2026", kpi_key: "momentum", kpi_name: "Service Momentum", value: "83", target: "100", suffix: "%", status_text: "High momentum scenario", category: "Portfolio", sort_order: "4" }
-    ];
-
-    let dashboardRows = [];
-    let chartYears = [];
-    let kpiKeys = [];
-    let activeYear = "";
-    let activeChart = "";
-    let activeCategory = "";
-
-    const iconMap = {
-      orallyFit: "smile-plus",
-      cariesFree: "baby",
-      fluoride: "droplets",
-      momentum: "trending-up"
+    const DCOLS = ['KK','SDN','TWU','KGU','KDT','BFT','KB','LD','PP','SBH'];
+    const DISTRICT_COLS = DCOLS.filter(code => code !== 'SBH');
+    const DNAMES = {
+      KK: 'Kota Kinabalu', SDN: 'Sandakan', TWU: 'Tawau', KGU: 'Keningau', KDT: 'Kudat',
+      BFT: 'Beaufort', KB: 'Kota Belud', LD: 'Lahad Datu', PP: 'Penampang', SBH: 'Sabah'
     };
 
-    const colorMap = {
-      orallyFit: "emerald",
-      cariesFree: "teal",
-      fluoride: "cyan",
-      momentum: "lime"
-    };
+    let SECTIONS = [];
+    let TREND_ROWS = [];
+    let PERIOD = '';
+    let LAST_UPDATED = '';
+    let activeSectionId = '';
+    let activeKpiIndex = 0;
+    let districtChart = null;
+    let trendChart = null;
 
-    const iconClassMap = {
-      emerald: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-      teal: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
-      cyan: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
-      lime: "bg-lime-100 text-lime-700 dark:bg-lime-900/40 dark:text-lime-300",
-      amber: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-      red: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
-    };
-
-    const signalClassMap = {
-      emerald: { text: "text-emerald-700 dark:text-emerald-300", bar: "bg-emerald-500" },
-      amber: { text: "text-amber-700 dark:text-amber-300", bar: "bg-amber-500" },
-      red: { text: "text-red-700 dark:text-red-300", bar: "bg-red-500" }
-    };
-
-    const badgeClassMap = {
-      connected: "mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-sm font-bold text-emerald-800 shadow-sm backdrop-blur dark:border-emerald-800/60 dark:bg-slate-900/80 dark:text-emerald-300",
-      demo: "mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-4 py-2 text-sm font-bold text-amber-800 shadow-sm backdrop-blur dark:border-amber-800/60 dark:bg-slate-900/80 dark:text-amber-300",
-      error: "mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/80 px-4 py-2 text-sm font-bold text-red-800 shadow-sm backdrop-blur dark:border-red-800/60 dark:bg-slate-900/80 dark:text-red-300"
-    };
-
-    const badgeDotMap = {
-      connected: "bg-emerald-500",
-      demo: "bg-amber-500",
-      error: "bg-red-500"
-    };
-
-    document.addEventListener("DOMContentLoaded", () => {
-      lucide.createIcons();
-      document.getElementById("year").textContent = new Date().getFullYear();
-      setupNavigation();
+    document.addEventListener('DOMContentLoaded', () => {
       setupTheme();
-      setupRevealAnimations();
-      setupContactForm();
-      loadDashboardData();
+      setupActions();
+      loadAllData();
+      lucide.createIcons();
     });
 
-    function setupNavigation() {
-      const mobileMenuButton = document.getElementById("mobileMenuButton");
-      const mobileMenu = document.getElementById("mobileMenu");
-      const mobileLinks = document.querySelectorAll(".mobile-link");
-
-      mobileMenuButton.addEventListener("click", () => {
-        mobileMenu.classList.toggle("hidden");
-        const icon = mobileMenu.classList.contains("hidden") ? "menu" : "x";
-        mobileMenuButton.innerHTML = `<i data-lucide="${icon}" class="h-5 w-5"></i><span class="sr-only">Toggle menu</span>`;
-        lucide.createIcons();
-      });
-
-      mobileLinks.forEach((link) => {
-        link.addEventListener("click", () => {
-          mobileMenu.classList.add("hidden");
-          mobileMenuButton.innerHTML = '<i data-lucide="menu" class="h-5 w-5"></i><span class="sr-only">Open menu</span>';
-          lucide.createIcons();
-        });
-      });
+    function setupActions() {
+      document.getElementById('refreshBtn').addEventListener('click', loadAllData);
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
     }
 
     function setupTheme() {
       const root = document.documentElement;
-      const savedTheme = localStorage.getItem("bkp-theme");
+      const saved = localStorage.getItem('bkp-dashboard-theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
 
-      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        root.classList.add("dark");
-      }
-
-      const applyThemeIcon = () => {
-        const icon = root.classList.contains("dark") ? "sun" : "moon";
-        document.getElementById("themeToggle").innerHTML = `<i data-lucide="${icon}" class="h-5 w-5"></i><span class="sr-only">Toggle theme</span>`;
-        document.getElementById("mobileThemeToggle").innerHTML = `<i data-lucide="${icon}" class="h-4 w-4"></i> Theme`;
+      const updateIcon = () => {
+        document.getElementById('themeToggle').innerHTML = root.classList.contains('dark')
+          ? '<i data-lucide="sun" class="h-4 w-4"></i><span class="sr-only">Tukar mod warna</span>'
+          : '<i data-lucide="moon" class="h-4 w-4"></i><span class="sr-only">Tukar mod warna</span>';
         lucide.createIcons();
       };
 
-      const toggleTheme = () => {
-        root.classList.toggle("dark");
-        localStorage.setItem("bkp-theme", root.classList.contains("dark") ? "dark" : "light");
-        applyThemeIcon();
-        renderChart(activeChart);
-      };
-
-      document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-      document.getElementById("mobileThemeToggle").addEventListener("click", toggleTheme);
-      applyThemeIcon();
-    }
-
-    function setupRevealAnimations() {
-      const reveals = document.querySelectorAll(".reveal");
-      reveals.forEach((element) => {
-        element.classList.add("opacity-0", "translate-y-8", "transition-all", "duration-700", "ease-out");
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.setItem('bkp-dashboard-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        updateIcon();
+        renderCharts();
       });
-
-      const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove("opacity-0", "translate-y-8");
-            entry.target.classList.add("opacity-100", "translate-y-0");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-
-      reveals.forEach((element) => revealObserver.observe(element));
+      updateIcon();
     }
 
     function parseCSV(text) {
       const rows = [];
-      let currentRow = [];
-      let currentValue = "";
-      let insideQuotes = false;
+      let row = [];
+      let cell = '';
+      let quoted = false;
 
       for (let i = 0; i < text.length; i++) {
         const char = text[i];
-        const nextChar = text[i + 1];
-
-        if (char === '"' && insideQuotes && nextChar === '"') {
-          currentValue += '"';
-          i++;
-        } else if (char === '"') {
-          insideQuotes = !insideQuotes;
-        } else if (char === "," && !insideQuotes) {
-          currentRow.push(currentValue.trim());
-          currentValue = "";
-        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
-          if (currentValue || currentRow.length) {
-            currentRow.push(currentValue.trim());
-            rows.push(currentRow);
-            currentRow = [];
-            currentValue = "";
-          }
-          if (char === "\r" && nextChar === "\n") i++;
-        } else {
-          currentValue += char;
-        }
+        const next = text[i + 1];
+        if (char === '"' && quoted && next === '"') { cell += '"'; i++; }
+        else if (char === '"') quoted = !quoted;
+        else if (char === ',' && !quoted) { row.push(cell); cell = ''; }
+        else if ((char === '\n' || char === '\r') && !quoted) {
+          if (char === '\r' && next === '\n') i++;
+          row.push(cell);
+          if (row.some(v => String(v).trim() !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else cell += char;
       }
-
-      if (currentValue || currentRow.length) currentRow.push(currentValue.trim()), rows.push(currentRow);
-      if (!rows.length) return [];
-
-      const headers = rows.shift().map((header) => header.trim());
-      return rows
-        .filter((row) => row.some((cell) => cell !== ""))
-        .map((row) => {
-          const obj = {};
-          headers.forEach((header, index) => obj[header] = row[index] || "");
-          return obj;
-        });
+      row.push(cell);
+      if (row.some(v => String(v).trim() !== '')) rows.push(row);
+      return rows.map(r => r.map((c, i) => i === 0 ? String(c || '') : String(c || '').trim()));
     }
 
-    function normalizeHeaderKey(key) {
-      return String(key || "")
-        .trim()
-        .toLowerCase()
-        .replace(/﻿/g, "")
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "");
+    function parseNum(raw) {
+      if (raw === undefined || raw === null) return NaN;
+      const s = String(raw).replace(/%/g, '').replace(/,/g, '').trim();
+      if (!s) return NaN;
+      return Number(s);
     }
 
-    function standardizeSourceRow(row) {
-      const mapped = {};
+    function safeText(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));
+    }
 
-      Object.entries(row || {}).forEach(([key, value]) => {
-        mapped[normalizeHeaderKey(key)] = value;
-      });
+    function isSectionHeader(label) {
+      if (!label || label.startsWith(' ')) return false;
+      return /^[A-Z\s\/\-()]+$/.test(label) && label.length > 2 && !/\d/.test(label);
+    }
 
-      const pick = (...keys) => {
-        for (const key of keys) {
-          const normalizedKey = normalizeHeaderKey(key);
-          if (mapped[normalizedKey] !== undefined && mapped[normalizedKey] !== "") return mapped[normalizedKey];
+    function inferUnitFromLabel(label) {
+      if (/jumlah|bilangan|number|count/i.test(label)) return 'count';
+      if (/purata|mean|dmft|dft|dfx/i.test(label)) return 'mean';
+      if (/%|liputan|kedatangan|selesai|mbk|mbg|tpr|unmet|saringan|gigi/i.test(label)) return 'percent';
+      return 'value';
+    }
+
+    function isLowerBetter(label) {
+      return /unmet|dmft|dft|dfx|karies|kerosakan|defaulter|tidak hadir/i.test(label);
+    }
+
+    function parseSheet(rows) {
+      SECTIONS = [];
+      PERIOD = rows[1]?.[0]?.replace(/Suku Tahun:\s*/i, '').trim() || '';
+      LAST_UPDATED = rows[2]?.[0]?.replace(/Tarikh Kemaskini:\s*/i, '').trim() || '';
+
+      let currentSection = null;
+      let lastKpi = null;
+
+      for (let i = 3; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || !row[0]) continue;
+        const labelRaw = row[0];
+        const label = labelRaw.trim();
+        if (!label || label === 'KPI / Daerah') continue;
+
+        if (/^\s*Sasaran/i.test(labelRaw) && lastKpi) {
+          for (let c = 1; c <= DCOLS.length; c++) {
+            const value = parseNum(row[c]);
+            if (Number.isFinite(value)) { lastKpi.target = value; break; }
+          }
+          continue;
         }
-        return "";
-      };
 
+        if (/^\s{2,}/.test(labelRaw)) continue;
+
+        if (isSectionHeader(label)) {
+          currentSection = {
+            id: label.toLowerCase().replace(/[\s\/]+/g, '_').replace(/[^a-z0-9_]/g, ''),
+            name: label,
+            kpis: []
+          };
+          SECTIONS.push(currentSection);
+          lastKpi = null;
+          continue;
+        }
+
+        if (!currentSection) continue;
+        const values = {};
+        let hasAny = false;
+        DCOLS.forEach((code, idx) => {
+          const value = parseNum(row[idx + 1]);
+          if (Number.isFinite(value)) { values[code] = value; hasAny = true; }
+        });
+        if (!hasAny) continue;
+
+        const kpi = {
+          label,
+          values,
+          target: null,
+          unit: inferUnitFromLabel(label),
+          lowerBetter: isLowerBetter(label),
+          isCount: /jumlah|bilangan|number|count/i.test(label)
+        };
+        currentSection.kpis.push(kpi);
+        lastKpi = kpi;
+      }
+    }
+
+    function normHeader(h) {
+      return String(h || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function makeKpiCode(sectionName, kpiLabel) {
+      const s = String(sectionName || 'TREND').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 14);
+      const k = String(kpiLabel || 'KPI').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 22);
+      return `${s}_${k}`;
+    }
+
+    function getYearRange() {
+      const years = [];
+      for (let y = TREND_YEAR_START; y <= TREND_YEAR_END; y++) years.push(String(y));
+      return years;
+    }
+
+    function extractYearFromPeriod() {
+      const match = String(PERIOD || '').match(/20\d{2}/g);
+      return match && match.length ? Number(match[match.length - 1]) : TREND_YEAR_END;
+    }
+
+    function trendMetaFromKpi(section, kpi) {
       return {
-        year: pick("year", "tahun"),
-        kpi_key: pick("kpi_key", "kpikey", "key", "indicator_key", "kod_kpi", "kod_indikator"),
-        kpi_name: pick("kpi_name", "kpiname", "indicator", "indicator_name", "nama_kpi", "nama_indikator"),
-        value: pick("value", "achievement", "pencapaian", "nilai"),
-        target: pick("target", "sasaran"),
-        suffix: pick("suffix", "unit"),
-        status_text: pick("status_text", "status", "remarks", "remark", "catatan", "ulasan"),
-        category: pick("category", "kategori", "portfolio", "section"),
-        sort_order: pick("sort_order", "sort", "order", "susunan", "bil")
+        section: section.name,
+        code: makeKpiCode(section.name, kpi.label),
+        label: kpi.label,
+        unit: kpi.unit === 'percent' ? '%' : kpi.unit === 'count' ? 'Count' : kpi.unit === 'mean' ? 'Mean' : 'Value',
+        direction: kpi.lowerBetter ? 'Lower better' : kpi.isCount ? 'Context only' : 'Higher better',
+        target: Number.isFinite(kpi.target) ? kpi.target : '',
+        interpretation: kpi.isCount ? 'Service Volume' : kpi.unit === 'mean' ? 'Disease Burden' : 'Achievement',
+        remarks: '',
+        values: {}
       };
     }
 
-    function normalizeRows(rows) {
-      return rows
-        .map((row) => standardizeSourceRow(row))
-        .filter((row) => row.year && row.kpi_key && row.kpi_name)
-        .map((row) => ({
-          year: String(row.year).trim(),
-          kpi_key: String(row.kpi_key).trim(),
-          kpi_name: String(row.kpi_name).trim(),
-          value: Number(String(row.value).replace(/[^0-9.-]/g, "")),
-          target: Number(String(row.target).replace(/[^0-9.-]/g, "")),
-          suffix: row.suffix || "",
-          status_text: row.status_text || "No remarks",
-          category: row.category || "Portfolio",
-          sort_order: Number(row.sort_order || 999)
-        }))
-        .filter((row) => Number.isFinite(row.value));
+    function buildTrendFromCurrent() {
+      const currentYear = String(extractYearFromPeriod());
+      const years = getYearRange();
+      TREND_ROWS = [];
+      SECTIONS.forEach(section => section.kpis.forEach(kpi => {
+        const row = trendMetaFromKpi(section, kpi);
+        years.forEach(year => row.values[year] = '');
+        if (years.includes(currentYear) && Number.isFinite(kpi.values.SBH)) row.values[currentYear] = kpi.values.SBH;
+        TREND_ROWS.push(row);
+      }));
     }
 
-    function convertCsvUrlToGvizUrl(csvUrl) {
-      try {
-        const url = new URL(csvUrl);
-        const gid = url.searchParams.get("gid") || "0";
-        const publishedMatch = csvUrl.match(/\/spreadsheets\/d\/e\/([^/]+)/);
-        const normalMatch = csvUrl.match(/\/spreadsheets\/d\/([^/]+)/);
+    function parseTrendWide(rows) {
+      const headerIdx = rows.findIndex(r => r.some(c => /kpi\s*code|kpi\s*label|section|kategori|program/i.test(c)));
+      if (headerIdx < 0) return [];
+      const header = rows[headerIdx].map(normHeader);
+      const findCol = names => names.map(normHeader).map(n => header.indexOf(n)).find(i => i >= 0) ?? -1;
+      const iSection = findCol(['Section','Kategori','Program']);
+      const iCode = findCol(['KPI Code','Kod KPI']);
+      const iLabel = findCol(['KPI Label','KPI','Indikator']);
+      const iUnit = findCol(['Unit']);
+      const iDirection = findCol(['Direction','Arah','Trend Direction']);
+      const iTarget = findCol(['Target','Sasaran']);
+      const iInterpretation = findCol(['Interpretation Type','Jenis Interpretasi','Interpretation']);
+      const iRemarks = findCol(['Remarks','Catatan']);
+      const yearCols = [];
+      header.forEach((h, i) => { if (/^20\d{2}$/.test(h)) yearCols.push({year: h, col: i}); });
+      if (iLabel < 0 || !yearCols.length) return [];
 
-        if (publishedMatch) {
-          return `https://docs.google.com/spreadsheets/d/e/${publishedMatch[1]}/gviz/tq?gid=${encodeURIComponent(gid)}&headers=1&tqx=out:json`;
-        }
-
-        if (normalMatch) {
-          return `https://docs.google.com/spreadsheets/d/${normalMatch[1]}/gviz/tq?gid=${encodeURIComponent(gid)}&headers=1&tqx=out:json`;
-        }
-      } catch (error) {
-        console.warn("Unable to convert CSV URL to Google Visualization URL", error);
-      }
-
-      return "";
-    }
-
-    function gvizResponseToRows(response) {
-      if (!response || response.status !== "ok" || !response.table) {
-        throw new Error("Google Visualization response was not valid.");
-      }
-
-      const headers = response.table.cols.map((col, index) => String(col.label || col.id || `column_${index}`).trim());
-
-      return response.table.rows.map((row) => {
-        const object = {};
-
-        headers.forEach((header, index) => {
-          const cell = row.c && row.c[index] ? row.c[index] : null;
-          object[header] = cell ? (cell.v ?? cell.f ?? "") : "";
+      return rows.slice(headerIdx + 1).map(row => {
+        const label = String(row[iLabel] || '').trim();
+        if (!label) return null;
+        const values = {};
+        yearCols.forEach(y => {
+          const v = parseNum(row[y.col]);
+          values[y.year] = Number.isFinite(v) ? v : '';
         });
-
-        return object;
-      });
+        return {
+          section: iSection >= 0 ? String(row[iSection] || '').trim() : 'TREND',
+          code: iCode >= 0 && row[iCode] ? String(row[iCode]).trim() : makeKpiCode(row[iSection] || 'TREND', label),
+          label,
+          unit: iUnit >= 0 ? String(row[iUnit] || '').trim() : '',
+          direction: iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better',
+          target: iTarget >= 0 && Number.isFinite(parseNum(row[iTarget])) ? parseNum(row[iTarget]) : '',
+          interpretation: iInterpretation >= 0 ? String(row[iInterpretation] || '').trim() : 'Achievement',
+          remarks: iRemarks >= 0 ? String(row[iRemarks] || '').trim() : '',
+          values
+        };
+      }).filter(Boolean);
     }
 
-    function loadGvizWithScript(url) {
-      return new Promise((resolve, reject) => {
-        if (!url) {
-          reject(new Error("No Google Visualization URL available."));
-          return;
+    function parseTrendLong(rows) {
+      const headerIdx = rows.findIndex(r => r.some(c => /^year$/i.test(String(c).trim())) && r.some(c => /^value$/i.test(String(c).trim())));
+      if (headerIdx < 0) return [];
+      const header = rows[headerIdx].map(normHeader);
+      const findCol = names => names.map(normHeader).map(n => header.indexOf(n)).find(i => i >= 0) ?? -1;
+      const iYear = findCol(['Year']);
+      const iSection = findCol(['Section','Kategori','Program']);
+      const iCode = findCol(['KPI Code','Kod KPI']);
+      const iLabel = findCol(['KPI Label','KPI','Indikator']);
+      const iValue = findCol(['Value','Nilai']);
+      const iTarget = findCol(['Target','Sasaran']);
+      const iUnit = findCol(['Unit']);
+      const iDirection = findCol(['Direction','Arah','Trend Direction']);
+      const iInterpretation = findCol(['Interpretation Type','Jenis Interpretasi','Interpretation']);
+      const iRemarks = findCol(['Remarks','Catatan']);
+      if (iYear < 0 || iLabel < 0 || iValue < 0) return [];
+
+      const map = new Map();
+      rows.slice(headerIdx + 1).forEach(row => {
+        const label = String(row[iLabel] || '').trim();
+        const year = String(row[iYear] || '').trim();
+        if (!label || !/^20\d{2}$/.test(year)) return;
+        const section = iSection >= 0 ? String(row[iSection] || '').trim() : 'TREND';
+        const code = iCode >= 0 && row[iCode] ? String(row[iCode]).trim() : makeKpiCode(section, label);
+        if (!map.has(code)) {
+          map.set(code, {
+            section, code, label,
+            unit: iUnit >= 0 ? String(row[iUnit] || '').trim() : '',
+            direction: iDirection >= 0 ? String(row[iDirection] || '').trim() : 'Higher better',
+            target: iTarget >= 0 && Number.isFinite(parseNum(row[iTarget])) ? parseNum(row[iTarget]) : '',
+            interpretation: iInterpretation >= 0 ? String(row[iInterpretation] || '').trim() : 'Achievement',
+            remarks: iRemarks >= 0 ? String(row[iRemarks] || '').trim() : '',
+            values: {}
+          });
         }
-
-        const script = document.createElement("script");
-        const previousGoogle = window.google;
-        window.google = window.google || {};
-        window.google.visualization = window.google.visualization || {};
-        window.google.visualization.Query = window.google.visualization.Query || {};
-
-        const previousSetResponse = window.google.visualization.Query.setResponse;
-        const timer = window.setTimeout(() => {
-          cleanup();
-          reject(new Error("Google Visualization request timed out."));
-        }, 12000);
-
-        function cleanup() {
-          window.clearTimeout(timer);
-          script.remove();
-          if (previousSetResponse) {
-            window.google.visualization.Query.setResponse = previousSetResponse;
-          }
-        }
-
-        window.google.visualization.Query.setResponse = (response) => {
-          cleanup();
-          resolve(response);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          if (!previousGoogle) delete window.google;
-          reject(new Error("Google Visualization script could not be loaded."));
-        };
-
-        const separator = url.includes("?") ? "&" : "?";
-        script.src = `${url}${separator}cacheBust=${Date.now()}`;
-        document.body.appendChild(script);
+        const value = parseNum(row[iValue]);
+        map.get(code).values[year] = Number.isFinite(value) ? value : '';
       });
+      return [...map.values()];
     }
 
-    async function loadRowsFromGoogleSource(csvUrl) {
-      try {
-        const response = await fetch(csvUrl, { cache: "no-store", mode: "cors" });
-        if (!response.ok) throw new Error(`CSV request failed with status ${response.status}`);
-        const csvText = await response.text();
-        const csvRows = parseCSV(csvText);
-        if (csvRows.length) return { rows: csvRows, method: "CSV fetch" };
-        throw new Error("CSV source returned no rows.");
-      } catch (csvError) {
-        console.warn("CSV fetch failed. Trying Google Visualization fallback.", csvError);
-        const gvizUrl = convertCsvUrlToGvizUrl(csvUrl);
-        const response = await loadGvizWithScript(gvizUrl);
-        const rows = gvizResponseToRows(response);
-        return { rows, method: "Google Visualization fallback" };
+    function parseTrendSectionHeader(rows) {
+      const headerIdx = rows.findIndex(r => /^kpi$/i.test(String(r[0] || '').trim()) && r.some(c => /^20\d{2}$/.test(String(c || '').trim())));
+      if (headerIdx < 0) return [];
+      const header = rows[headerIdx].map(c => String(c || '').trim());
+      const yearCols = [];
+      header.forEach((h, i) => { if (/^20\d{2}$/.test(h)) yearCols.push({year: h, col: i}); });
+      if (!yearCols.length) return [];
+
+      const out = [];
+      let currentSection = '';
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.every(c => String(c || '').trim() === '')) continue;
+        const label = String(row[0] || '').trim();
+        if (!label || /^nota:/i.test(label)) continue;
+        const hasYearValues = yearCols.some(y => String(row[y.col] || '').trim() !== '');
+        if (isSectionHeader(label) && !hasYearValues) { currentSection = label; continue; }
+        const values = {};
+        yearCols.forEach(y => {
+          const v = parseNum(row[y.col]);
+          values[y.year] = Number.isFinite(v) ? v : '';
+        });
+        const matchingSection = SECTIONS.find(s => s.name.toUpperCase() === currentSection.toUpperCase());
+        const matchingKpi = matchingSection?.kpis.find(k => k.label === label);
+        out.push({
+          section: currentSection,
+          code: makeKpiCode(currentSection, label),
+          label,
+          unit: matchingKpi ? (matchingKpi.unit === 'percent' ? '%' : matchingKpi.unit) : '',
+          direction: matchingKpi?.lowerBetter ? 'Lower better' : 'Higher better',
+          target: matchingKpi && Number.isFinite(matchingKpi.target) ? matchingKpi.target : '',
+          interpretation: matchingKpi?.isCount ? 'Service Volume' : 'Achievement',
+          remarks: '',
+          values
+        });
       }
+      return out;
     }
 
-    async function loadDashboardData() {
-      const urls = Array.isArray(CSV_URLS)
-        ? CSV_URLS.filter((url) => typeof url === "string" && url.startsWith("https://"))
-        : [];
+    function parseTrendSheet(rows) {
+      return parseTrendWide(rows).length ? parseTrendWide(rows) : parseTrendSectionHeader(rows).length ? parseTrendSectionHeader(rows) : parseTrendLong(rows);
+    }
 
+    async function fetchText(url) {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.text();
+    }
+
+    async function loadAllData() {
+      setSourceBadge('loading', 'Memuatkan data langsung');
+      showAlert('', '');
       try {
-        if (urls.length) {
-          const sourceResults = [];
+        const mainText = await fetchText(SHEET_CSV_URL);
+        parseSheet(parseCSV(mainText));
+        if (!SECTIONS.length) throw new Error('Struktur data utama tidak dikenali.');
 
-          for (const url of urls) {
-            try {
-              sourceResults.push(await loadRowsFromGoogleSource(url));
-            } catch (error) {
-              console.error("Source failed:", url, error);
-              sourceResults.push({ rows: [], method: "failed", error });
-            }
-          }
-
-          const rawRows = sourceResults.flatMap((result) => result.rows);
-          dashboardRows = normalizeRows(rawRows);
-          dashboardRows = deduplicateRows(dashboardRows);
-
-          if (!dashboardRows.length) {
-            throw new Error("CSV/GViz loaded but no valid rows were found. Check that columns include year, kpi_key, kpi_name, value, target, suffix, status_text, category, and sort_order.");
-          }
-
-          const loadedCount = sourceResults.filter((result) => result.rows.length > 0).length;
-          const failedCount = sourceResults.length - loadedCount;
-          const methodList = [...new Set(sourceResults.filter((result) => result.rows.length > 0).map((result) => result.method))].join(" + ");
-
-          if (failedCount > 0) {
-            setDataStatus("connected", `Connected to ${loadedCount} source(s); ${failedCount} failed`);
-            showDataAlert("demo", `${loadedCount} Google Sheet source(s) loaded using ${methodList}. ${failedCount} source(s) failed, so the dashboard is showing available data only.`);
-          } else {
-            setDataStatus("connected", `Connected to ${loadedCount} Google Sheet source(s)`);
-          }
-        } else {
-          dashboardRows = normalizeRows(DEMO_ROWS);
-          setDataStatus("demo", "Demo data mode — add CSV links to CSV_URLS");
-          showDataAlert("demo", "This page is currently using sample data. Add at least one published Google Sheet CSV link in the CSV_URLS array.");
+        try {
+          const trendText = await fetchText(TREND_CSV_URL);
+          const parsedTrend = parseTrendSheet(parseCSV(trendText));
+          TREND_ROWS = parsedTrend.length ? parsedTrend : [];
+          if (!TREND_ROWS.length) buildTrendFromCurrent();
+        } catch (trendError) {
+          console.warn(trendError);
+          buildTrendFromCurrent();
+          showAlert('warning', 'Data utama berjaya dimuatkan, tetapi tab trend tidak dapat dibaca. Trend sementara menggunakan nilai SBH semasa sahaja.');
         }
+
+        activeSectionId = SECTIONS[0]?.id || '';
+        activeKpiIndex = 0;
+        setSourceBadge('connected', 'Data langsung Google Sheet');
+        renderAll();
       } catch (error) {
         console.error(error);
-        dashboardRows = normalizeRows(DEMO_ROWS);
-        setDataStatus("error", "CSV failed — showing demo data");
-        showDataAlert("error", "Dashboard data could not be loaded from the Google Sheet links. Please check that the tabs are published and that the header row contains: year, kpi_key, kpi_name, value, target, suffix, status_text, category, sort_order. Sample data is shown temporarily.");
+        setSourceBadge('error', 'Data gagal dimuatkan');
+        showAlert('error', 'Dashboard tidak dapat memuatkan sumber data langsung. Semak sama ada Google Sheet masih diterbitkan sebagai CSV dan akses awam masih aktif.');
+      }
+    }
+
+    function setSourceBadge(type, text) {
+      const el = document.getElementById('sourceBadge');
+      const styles = {
+        loading: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/80 dark:bg-amber-950/50 dark:text-amber-200',
+        connected: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/80 dark:bg-emerald-950/50 dark:text-emerald-200',
+        error: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/80 dark:bg-red-950/50 dark:text-red-200'
+      };
+      const dots = { loading: 'bg-amber-500', connected: 'bg-emerald-500', error: 'bg-red-500' };
+      el.className = `inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.14em] ${styles[type] || styles.loading}`;
+      el.innerHTML = `<span class="status-dot ${dots[type] || dots.loading}"></span>${safeText(text)}`;
+    }
+
+    function showAlert(type, text) {
+      const alert = document.getElementById('dataAlert');
+      if (!type || !text) { alert.classList.add('hidden'); alert.textContent = ''; return; }
+      const classes = type === 'error'
+        ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100'
+        : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100';
+      alert.className = `mt-6 rounded-3xl border p-5 text-sm font-semibold ${classes}`;
+      alert.textContent = text;
+      alert.classList.remove('hidden');
+    }
+
+    function getAllKpis() {
+      return SECTIONS.flatMap(section => section.kpis.map((kpi, index) => ({ section, kpi, index })));
+    }
+
+    function getActiveSection() {
+      return SECTIONS.find(section => section.id === activeSectionId) || SECTIONS[0];
+    }
+
+    function getActiveKpi() {
+      const section = getActiveSection();
+      return section?.kpis[activeKpiIndex] || section?.kpis[0] || null;
+    }
+
+    function formatValue(value, kpiOrUnit = '') {
+      if (!Number.isFinite(value)) return '—';
+      const unit = typeof kpiOrUnit === 'string' ? kpiOrUnit : kpiOrUnit?.unit;
+      const digits = Math.abs(value) >= 100 ? 0 : 2;
+      const formatted = value.toLocaleString('en-MY', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+      return unit === 'percent' || unit === '%' ? `${formatted}%` : formatted;
+    }
+
+    function getStatus(kpi, value = kpi?.values?.SBH) {
+      if (!kpi || !Number.isFinite(value) || !Number.isFinite(kpi.target)) {
+        return { label: 'Konteks', color: 'slate', score: null, gap: null, severity: 0 };
+      }
+      const target = kpi.target;
+      let achieved = false;
+      let score = 0;
+      let gap = value - target;
+
+      if (kpi.lowerBetter) {
+        achieved = value <= target;
+        score = value === 0 ? 100 : Math.min((target / value) * 100, 100);
+      } else {
+        achieved = value >= target;
+        score = target === 0 ? 100 : Math.min((value / target) * 100, 100);
       }
 
-      initializeDashboardState();
-      renderDashboard();
+      if (achieved) return { label: 'Capai Sasaran', color: 'emerald', score, gap, severity: 0 };
+      const near = score >= 90;
+      const severity = 100 - score;
+      return { label: near ? 'Hampir Capai' : 'Perlu Perhatian', color: near ? 'amber' : 'red', score, gap, severity };
     }
 
-    function deduplicateRows(rows) {
-      const rowMap = new Map();
-
-      rows.forEach((row) => {
-        const key = `${row.year}__${row.kpi_key}`;
-        rowMap.set(key, row);
-      });
-
-      return Array.from(rowMap.values()).sort((a, b) => {
-        const yearDiff = Number(a.year) - Number(b.year);
-        if (yearDiff !== 0) return yearDiff;
-        return a.sort_order - b.sort_order;
-      });
+    function statusClasses(color) {
+      const map = {
+        emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-900',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-900',
+        red: 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/50 dark:text-red-200 dark:border-red-900',
+        slate: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700'
+      };
+      return map[color] || map.slate;
     }
 
-    function initializeDashboardState() {
-      chartYears = [...new Set(dashboardRows.map((row) => row.year))].sort((a, b) => Number(a) - Number(b));
-      kpiKeys = [...new Set(dashboardRows.map((row) => row.kpi_key))]
-        .sort((a, b) => getKpiMeta(a).sort_order - getKpiMeta(b).sort_order);
-      activeYear = chartYears[chartYears.length - 1] || "";
-      activeChart = kpiKeys[0] || "";
-      activeCategory = [...new Set(dashboardRows.map((row) => row.category))][0] || "Portfolio";
+    function getBestDistrict(kpi) {
+      const pairs = DISTRICT_COLS.map(code => ({ code, value: kpi.values[code] })).filter(d => Number.isFinite(d.value));
+      if (!pairs.length) return null;
+      pairs.sort((a, b) => kpi.lowerBetter ? a.value - b.value : b.value - a.value);
+      return pairs[0];
     }
 
-    function renderDashboard() {
-      renderYearButtons();
-      renderKPICards();
-      renderChartButtons();
-      renderChart(activeChart);
-      renderPrioritySignals();
-      renderCategoryTabs();
-      updateHeroMetrics();
+    function renderAll() {
+      renderHeaderStats();
+      renderSummaryCards();
+      renderSectionTabs();
+      renderKpiPicker();
+      renderKpiCards();
+      renderRiskTable();
+      renderTrendSelect();
+      renderCharts();
       lucide.createIcons();
     }
 
-    function setDataStatus(type, text) {
-      const badge = document.getElementById("dataStatusBadge");
-      const safeType = badgeClassMap[type] ? type : "demo";
-      badge.className = badgeClassMap[safeType];
-      badge.innerHTML = `<span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full ${badgeDotMap[safeType]} opacity-60"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full ${badgeDotMap[safeType]}"></span></span>${text}`;
+    function renderHeaderStats() {
+      document.getElementById('periodBadge').textContent = `Tempoh: ${PERIOD || '—'}`;
+      document.getElementById('updatedText').textContent = LAST_UPDATED || '—';
+      document.getElementById('sectionCount').textContent = SECTIONS.length;
+      document.getElementById('kpiCount').textContent = getAllKpis().length;
+      document.getElementById('lastUpdatedFooter').textContent = `Tarikh kemaskini: ${LAST_UPDATED || '—'} | Tempoh: ${PERIOD || '—'}`;
     }
 
-    function showDataAlert(type, text) {
-      const alert = document.getElementById("dataAlert");
-      const classes = type === "error"
-        ? "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-100"
-        : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-100";
-      alert.className = `mb-6 rounded-3xl border p-5 text-sm font-semibold ${classes}`;
-      alert.textContent = text;
-      alert.classList.remove("hidden");
+    function renderSummaryCards() {
+      const all = getAllKpis();
+      const assessable = all.filter(item => Number.isFinite(item.kpi.target) && Number.isFinite(item.kpi.values.SBH));
+      const statuses = assessable.map(item => getStatus(item.kpi));
+      const achieved = statuses.filter(s => s.color === 'emerald').length;
+      const attention = statuses.filter(s => s.color === 'red').length;
+      const avg = statuses.length ? statuses.reduce((sum, s) => sum + (s.score || 0), 0) / statuses.length : NaN;
+      document.getElementById('achievedCard').textContent = `${achieved}/${assessable.length || 0}`;
+      document.getElementById('achievedSub').textContent = assessable.length ? `${Math.round((achieved / assessable.length) * 100)}% daripada KPI yang mempunyai sasaran` : 'Tiada KPI bersasaran dibaca';
+      document.getElementById('attentionCard').textContent = attention;
+      document.getElementById('avgCard').textContent = Number.isFinite(avg) ? `${avg.toFixed(0)}%` : '—';
+      document.getElementById('districtCard').textContent = DCOLS.length;
     }
 
-    function getRowsForYear(year) {
-      return dashboardRows.filter((row) => row.year === year).sort((a, b) => a.sort_order - b.sort_order);
+    function renderSectionTabs() {
+      const box = document.getElementById('sectionTabs');
+      box.innerHTML = SECTIONS.map(section => {
+        const isActive = section.id === activeSectionId;
+        const assessable = section.kpis.filter(k => Number.isFinite(k.target) && Number.isFinite(k.values.SBH));
+        const red = assessable.filter(k => getStatus(k).color === 'red').length;
+        return `<button type="button" data-section="${safeText(section.id)}" class="section-btn flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-sm font-extrabold transition ${isActive ? 'bg-kkmBlue text-white shadow-panel' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-sabahTeal hover:text-sabahTeal dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'}">
+          <span>${safeText(section.name)}</span>
+          <span class="rounded-full ${isActive ? 'bg-white/20 text-white' : red ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'} px-2.5 py-1 text-[11px] font-black">${section.kpis.length}</span>
+        </button>`;
+      }).join('');
+      box.querySelectorAll('.section-btn').forEach(btn => btn.addEventListener('click', () => {
+        activeSectionId = btn.dataset.section;
+        activeKpiIndex = 0;
+        renderSectionTabs();
+        renderKpiPicker();
+        renderKpiCards();
+        renderCharts();
+        lucide.createIcons();
+      }));
     }
 
-    function getKpiMeta(kpiKey) {
-      const matchingRows = dashboardRows.filter((row) => row.kpi_key === kpiKey);
-      const first = matchingRows.sort((a, b) => a.sort_order - b.sort_order)[0] || {};
+    function renderKpiPicker() {
+      const section = getActiveSection();
+      document.getElementById('activeSectionTitle').textContent = section?.name || '—';
+      const picker = document.getElementById('kpiPicker');
+      if (!section) { picker.innerHTML = ''; return; }
+      picker.innerHTML = section.kpis.map((kpi, idx) => {
+        const active = idx === activeKpiIndex;
+        return `<button type="button" data-index="${idx}" class="kpi-chip shrink-0 rounded-full border px-4 py-2 text-xs font-black transition ${active ? 'border-sabahTeal bg-sabahTeal text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-sabahTeal hover:text-sabahTeal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}">KPI ${idx + 1}</button>`;
+      }).join('');
+      picker.querySelectorAll('.kpi-chip').forEach(btn => btn.addEventListener('click', () => {
+        activeKpiIndex = Number(btn.dataset.index);
+        renderKpiPicker();
+        renderCharts();
+        lucide.createIcons();
+      }));
+    }
+
+    function renderKpiCards() {
+      const section = getActiveSection();
+      const grid = document.getElementById('kpiCards');
+      if (!section) { grid.innerHTML = ''; return; }
+
+      grid.innerHTML = section.kpis.map((kpi, idx) => {
+        const status = getStatus(kpi);
+        const best = getBestDistrict(kpi);
+        const isSelected = idx === activeKpiIndex;
+        const scoreWidth = status.score == null ? 0 : Math.max(0, Math.min(status.score, 100));
+        return `<article class="rounded-[1.3rem] border ${isSelected ? 'border-sabahTeal ring-4 ring-cyan-100 dark:ring-cyan-950' : 'border-slate-200 dark:border-slate-800'} bg-slate-50 p-5 transition hover:-translate-y-0.5 hover:shadow-panel dark:bg-slate-900/70">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-black uppercase tracking-[0.14em] text-slate-400">KPI ${idx + 1}</p>
+              <h3 class="mt-2 min-h-[56px] text-sm font-black leading-6 text-slate-950 dark:text-white">${safeText(kpi.label)}</h3>
+            </div>
+            <span class="rounded-full border px-3 py-1 text-[11px] font-black ${statusClasses(status.color)}">${safeText(status.label)}</span>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white p-3 dark:bg-slate-950"><p class="text-[11px] font-bold text-slate-400">SBH</p><p class="mt-1 text-2xl font-black text-slate-950 dark:text-white">${formatValue(kpi.values.SBH, kpi)}</p></div>
+            <div class="rounded-2xl bg-white p-3 dark:bg-slate-950"><p class="text-[11px] font-bold text-slate-400">Sasaran</p><p class="mt-1 text-2xl font-black text-slate-950 dark:text-white">${Number.isFinite(kpi.target) ? formatValue(kpi.target, kpi) : '—'}</p></div>
+          </div>
+          <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div class="h-full rounded-full ${status.color === 'red' ? 'bg-red-500' : status.color === 'amber' ? 'bg-amber-500' : status.color === 'emerald' ? 'bg-emerald-500' : 'bg-slate-400'}" style="width:${scoreWidth}%"></div></div>
+          <p class="mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Daerah terbaik: ${best ? `${safeText(DNAMES[best.code])} (${formatValue(best.value, kpi)})` : '—'}</p>
+        </article>`;
+      }).join('');
+    }
+
+    function renderRiskTable() {
+      const rows = getAllKpis()
+        .map(item => ({ ...item, status: getStatus(item.kpi) }))
+        .filter(item => Number.isFinite(item.kpi.target) && Number.isFinite(item.kpi.values.SBH))
+        .sort((a, b) => b.status.severity - a.status.severity)
+        .slice(0, 12);
+      const body = document.getElementById('riskTable');
+      body.innerHTML = rows.map(item => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-900/70">
+        <td class="px-5 py-4 align-top font-bold text-slate-500 dark:text-slate-400">${safeText(item.section.name)}</td>
+        <td class="px-5 py-4 align-top font-extrabold text-slate-900 dark:text-white">${safeText(item.kpi.label)}</td>
+        <td class="px-5 py-4 align-top text-right font-black">${formatValue(item.kpi.values.SBH, item.kpi)}</td>
+        <td class="px-5 py-4 align-top text-right font-black">${formatValue(item.kpi.target, item.kpi)}</td>
+        <td class="px-5 py-4 align-top"><span class="rounded-full border px-3 py-1 text-xs font-black ${statusClasses(item.status.color)}">${safeText(item.status.label)}</span></td>
+      </tr>`).join('') || `<tr><td colspan="5" class="px-5 py-8 text-center font-bold text-slate-500">Tiada KPI bersasaran untuk dipaparkan.</td></tr>`;
+    }
+
+    function renderTrendSelect() {
+      const select = document.getElementById('trendSelect');
+      select.innerHTML = TREND_ROWS.map((row, idx) => `<option value="${idx}">${safeText(row.section ? row.section + ' — ' : '')}${safeText(row.label)}</option>`).join('');
+      select.onchange = renderTrendChart;
+    }
+
+    function chartColors() {
+      const dark = document.documentElement.classList.contains('dark');
       return {
-        key: kpiKey,
-        name: first.kpi_name || kpiKey,
-        suffix: first.suffix || "",
-        sort_order: first.sort_order || 999,
-        icon: iconMap[kpiKey] || "bar-chart-3",
-        color: colorMap[kpiKey] || "emerald"
+        grid: dark ? 'rgba(148,163,184,.16)' : 'rgba(148,163,184,.28)',
+        text: dark ? '#CBD5E1' : '#475569',
+        bar: dark ? 'rgba(34,211,238,.75)' : 'rgba(0,124,137,.78)',
+        line: '#C69214',
+        success: '#059669',
+        risk: '#DC2626'
       };
     }
 
-    function formatValue(value, suffix) {
-      if (!Number.isFinite(value)) return "—";
-      const rounded = Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2).replace(/\.00$/, "");
-      return `${rounded}${suffix || ""}`;
+    function renderCharts() {
+      renderDistrictChart();
+      renderTrendChart();
     }
 
-    function renderYearButtons() {
-      const container = document.getElementById("yearFilterContainer");
-      container.innerHTML = "";
+    function renderDistrictChart() {
+      const kpi = getActiveKpi();
+      const section = getActiveSection();
+      if (!kpi) return;
+      const colors = chartColors();
+      const labels = DISTRICT_COLS.map(code => code);
+      const values = DISTRICT_COLS.map(code => Number.isFinite(kpi.values[code]) ? kpi.values[code] : null);
+      const targetData = Number.isFinite(kpi.target) ? DISTRICT_COLS.map(() => kpi.target) : [];
+      const status = getStatus(kpi);
 
-      chartYears.forEach((year) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = year;
-        button.className = year === activeYear
-          ? "rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition"
-          : "rounded-xl px-4 py-2 text-sm font-bold text-slate-500 transition hover:text-emerald-700 dark:text-slate-400";
-        button.addEventListener("click", () => {
-          activeYear = year;
-          renderYearButtons();
-          renderKPICards();
-          renderPrioritySignals();
-          renderCategoryTabs();
-          updateHeroMetrics();
-          lucide.createIcons();
-        });
-        container.appendChild(button);
-      });
-    }
+      document.getElementById('districtChartTitle').textContent = kpi.label;
+      document.getElementById('districtChartSub').textContent = `${section?.name || ''} | Nilai SBH: ${formatValue(kpi.values.SBH, kpi)} | Sasaran: ${Number.isFinite(kpi.target) ? formatValue(kpi.target, kpi) : 'Tiada'}`;
+      const statusBox = document.getElementById('selectedKpiStatus');
+      statusBox.className = `rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.12em] ${statusClasses(status.color)}`;
+      statusBox.textContent = status.label;
 
-    function renderKPICards() {
-      const grid = document.getElementById("kpiGrid");
-      const rows = getRowsForYear(activeYear);
-      grid.innerHTML = "";
-
-      rows.forEach((row) => {
-        const meta = getKpiMeta(row.kpi_key);
-        const gap = Number.isFinite(row.target) ? row.value - row.target : null;
-        const gapText = Number.isFinite(gap) ? `${gap >= 0 ? "+" : ""}${gap.toFixed(2).replace(/\.00$/, "")} pts vs target` : row.status_text;
-        const card = document.createElement("article");
-        card.className = "reveal rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-premium dark:border-slate-800 dark:bg-slate-900";
-        card.innerHTML = `
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-sm font-bold text-slate-500 dark:text-slate-400">${row.kpi_name}</p>
-              <p class="mt-3 text-4xl font-extrabold text-slate-950 dark:text-white">${formatValue(row.value, row.suffix)}</p>
-            </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl ${iconClassMap[meta.color] || iconClassMap.emerald}">
-              <i data-lucide="${meta.icon}" class="h-6 w-6"></i>
-            </div>
-          </div>
-          <p class="mt-5 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">${row.status_text || gapText}</p>
-          <p class="mt-3 text-xs font-semibold text-slate-400 dark:text-slate-500">Target: ${Number.isFinite(row.target) ? formatValue(row.target, row.suffix) : "Not set"}</p>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function renderChartButtons() {
-      const container = document.getElementById("chartToggleContainer");
-      container.innerHTML = "";
-      kpiKeys.forEach((key) => {
-        const meta = getKpiMeta(key);
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = meta.name;
-        button.className = key === activeChart
-          ? "rounded-xl bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white transition"
-          : "rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-300";
-        button.addEventListener("click", () => {
-          activeChart = key;
-          renderChartButtons();
-          renderChart(activeChart);
-        });
-        container.appendChild(button);
-      });
-    }
-
-    function getChartSeries(kpiKey) {
-      const meta = getKpiMeta(kpiKey);
-      const values = chartYears.map((year) => {
-        const row = dashboardRows.find((item) => item.year === year && item.kpi_key === kpiKey);
-        return row ? row.value : 0;
-      });
-      const maxValue = Math.max(...values, 1);
-      const targetMax = Math.max(...dashboardRows.filter((row) => row.kpi_key === kpiKey).map((row) => row.target || 0), 1);
-      const max = Math.ceil(Math.max(maxValue, targetMax) * 1.15 / 10) * 10;
-      return { label: meta.name, values, suffix: meta.suffix, max };
-    }
-
-    function renderChart(kpiKey) {
-      if (!kpiKey) return;
-      const svg = document.getElementById("trendChart");
-      const isDark = document.documentElement.classList.contains("dark");
-      const data = getChartSeries(kpiKey);
-      if (!data.values.length) return;
-
-      const width = 900;
-      const height = 320;
-      const padding = { top: 34, right: 38, bottom: 48, left: 60 };
-      const innerWidth = width - padding.left - padding.right;
-      const innerHeight = height - padding.top - padding.bottom;
-      const denominator = Math.max(data.values.length - 1, 1);
-      const points = data.values.map((value, index) => {
-        const x = padding.left + (index / denominator) * innerWidth;
-        const y = padding.top + innerHeight - (value / data.max) * innerHeight;
-        return { x, y, value };
-      });
-
-      const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
-      const areaPath = `${linePath} L ${points[points.length - 1].x} ${padding.top + innerHeight} L ${points[0].x} ${padding.top + innerHeight} Z`;
-      const gridColor = isDark ? "#1E293B" : "#E2E8F0";
-      const textColor = isDark ? "#CBD5E1" : "#64748B";
-      const titleColor = isDark ? "#FFFFFF" : "#0F172A";
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#059669" stop-opacity="0.30" /><stop offset="100%" stop-color="#059669" stop-opacity="0.02" /></linearGradient>
-          <filter id="chartGlow"><feGaussianBlur stdDeviation="4" result="coloredBlur" /><feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        <text x="${padding.left}" y="22" fill="${titleColor}" font-size="16" font-weight="800">${data.label}</text>
-        ${[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-          const y = padding.top + innerHeight * ratio;
-          const value = Math.round(data.max * (1 - ratio));
-          return `<line x1="${padding.left}" x2="${width - padding.right}" y1="${y}" y2="${y}" stroke="${gridColor}" stroke-width="1" /><text x="12" y="${y + 4}" fill="${textColor}" font-size="12" font-weight="700">${value}${data.suffix}</text>`;
-        }).join("")}
-        <path d="${areaPath}" fill="url(#areaGradient)"></path>
-        <path d="${linePath}" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#chartGlow)"></path>
-        ${points.map((point, index) => `<g><circle cx="${point.x}" cy="${point.y}" r="7" fill="#ffffff" stroke="#059669" stroke-width="4"></circle><text x="${point.x}" y="${point.y - 17}" text-anchor="middle" fill="${titleColor}" font-size="12" font-weight="800">${formatValue(point.value, data.suffix)}</text><text x="${point.x}" y="${height - 18}" text-anchor="middle" fill="${textColor}" font-size="12" font-weight="800">${chartYears[index]}</text></g>`).join("")}
-      `;
-    }
-
-    function renderPrioritySignals() {
-      const container = document.getElementById("prioritySignals");
-      const rows = getRowsForYear(activeYear).slice(0, 4);
-      container.innerHTML = rows.map((row) => {
-        const achievement = Number.isFinite(row.target) && row.target > 0 ? Math.min((row.value / row.target) * 100, 100) : Math.min(row.value, 100);
-        const label = achievement >= 100 ? "Achieved" : achievement >= 90 ? "Near target" : "Needs attention";
-        const color = achievement >= 100 ? "emerald" : achievement >= 90 ? "amber" : "red";
-        const colorClasses = signalClassMap[color] || signalClassMap.emerald;
-        return `
-          <div>
-            <div class="mb-2 flex items-center justify-between gap-3">
-              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${row.kpi_name}</p>
-              <p class="text-sm font-extrabold ${colorClasses.text}">${label}</p>
-            </div>
-            <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full rounded-full ${colorClasses.bar} transition-all duration-700" style="width:${achievement}%"></div></div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderCategoryTabs() {
-      const categories = [...new Set(dashboardRows.map((row) => row.category))];
-      if (!categories.includes(activeCategory)) activeCategory = categories[0] || "Portfolio";
-      const buttonContainer = document.getElementById("categoryTabButtons");
-      buttonContainer.innerHTML = "";
-
-      categories.forEach((category) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = category === activeCategory
-          ? "flex items-center justify-between rounded-2xl bg-emerald-700 px-5 py-4 text-left text-sm font-extrabold text-white transition"
-          : "flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left text-sm font-extrabold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200";
-        button.innerHTML = `${category}<i data-lucide="arrow-right" class="h-4 w-4"></i>`;
-        button.addEventListener("click", () => {
-          activeCategory = category;
-          renderCategoryTabs();
-          lucide.createIcons();
-        });
-        buttonContainer.appendChild(button);
-      });
-
-      const content = document.getElementById("categoryTabContent");
-      const rows = getRowsForYear(activeYear).filter((row) => row.category === activeCategory);
-      const icon = rows[0] ? getKpiMeta(rows[0].kpi_key).icon : "bar-chart-3";
-
-      content.innerHTML = `
-        <div class="flex flex-col gap-7">
-          <div class="relative overflow-hidden rounded-[1.75rem] bg-slate-950 p-7 text-white">
-            <div class="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-emerald-400/20 blur-3xl"></div>
-            <div class="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-500/20 text-emerald-300"><i data-lucide="${icon}" class="h-8 w-8"></i></div>
-            <h3 class="relative mt-6 text-3xl font-extrabold">${activeCategory}</h3>
-            <p class="relative mt-4 max-w-2xl text-base leading-8 text-slate-300">Latest-year performance summary for ${activeCategory.toLowerCase()} indicators.</p>
-          </div>
-          <div class="grid gap-4 md:grid-cols-2">
-            ${rows.map((row) => `<div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950"><p class="text-sm font-extrabold text-slate-950 dark:text-white">${row.kpi_name}</p><p class="mt-2 text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${formatValue(row.value, row.suffix)}</p><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">${row.status_text}</p></div>`).join("")}
-          </div>
-          <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-800 dark:bg-emerald-900/20"><p class="text-sm font-extrabold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">Design recommendation</p><p class="mt-3 text-base font-semibold leading-8 text-emerald-950 dark:text-emerald-100">Use this section to explain the story behind the numbers, especially why performance changed and what action is needed next.</p></div>
-        </div>
-      `;
-    }
-
-    function updateHeroMetrics() {
-      const rows = getRowsForYear(activeYear);
-      const find = (key) => rows.find((row) => row.kpi_key === key);
-      const orally = find("orallyFit");
-      const caries = find("cariesFree");
-      const fluoride = find("fluoride");
-      const momentum = find("momentum");
-
-      document.getElementById("heroOrallyFit").textContent = orally ? formatValue(orally.value, orally.suffix) : "—";
-      document.getElementById("heroCariesFree").textContent = caries ? formatValue(caries.value, caries.suffix) : "—";
-      document.getElementById("heroFluoride").textContent = fluoride ? formatValue(fluoride.value, fluoride.suffix) : "—";
-      document.getElementById("latestYearBadge").textContent = activeYear || "—";
-
-      const portfolioValue = momentum ? Math.min(momentum.value, 100) : Math.round(rows.reduce((sum, row) => sum + row.value, 0) / Math.max(rows.length, 1));
-      document.getElementById("latestProgressBar").style.width = `${portfolioValue}%`;
-      document.getElementById("portfolioIndex").textContent = portfolioValue >= 80 ? "Strong" : portfolioValue >= 60 ? "Moderate" : "Watch";
-    }
-
-    function setupContactForm() {
-      const contactForm = document.getElementById("contactForm");
-      const formSuccess = document.getElementById("formSuccess");
-      const fields = contactForm.querySelectorAll("input, select, textarea");
-
-      function validateField(field) {
-        const error = field.parentElement.querySelector(".error-message");
-        let valid = true;
-        if (field.id === "email") valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
-        else if (field.id === "message") valid = field.value.trim().length >= 10;
-        else valid = field.value.trim().length > 0;
-
-        if (!valid) {
-          field.classList.add("border-red-400", "focus:border-red-400", "focus:ring-red-100");
-          if (error) error.classList.remove("hidden");
-        } else {
-          field.classList.remove("border-red-400", "focus:border-red-400", "focus:ring-red-100");
-          if (error) error.classList.add("hidden");
+      const ctx = document.getElementById('districtChart');
+      if (districtChart) districtChart.destroy();
+      districtChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Daerah', data: values, backgroundColor: colors.bar, borderRadius: 10, borderSkipped: false },
+            ...(targetData.length ? [{ label: 'Sasaran', data: targetData, type: 'line', borderColor: colors.line, backgroundColor: colors.line, pointRadius: 0, borderWidth: 3, tension: 0 }] : [])
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: colors.text, font: { weight: '700' } } },
+            tooltip: { callbacks: { label: item => `${item.dataset.label}: ${formatValue(item.raw, kpi)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: colors.text, font: { weight: '800' } } },
+            y: { beginAtZero: true, grid: { color: colors.grid }, ticks: { color: colors.text, callback: v => formatValue(v, kpi.unit) } }
+          }
         }
-        return valid;
+      });
+    }
+
+    function renderTrendChart() {
+      if (!TREND_ROWS.length) return;
+      const select = document.getElementById('trendSelect');
+      const idx = Number(select.value || 0);
+      const row = TREND_ROWS[idx] || TREND_ROWS[0];
+      const colors = chartColors();
+      const years = Object.keys(row.values || {}).filter(y => /^20\d{2}$/.test(y)).sort();
+      const values = years.map(y => row.values[y] === '' ? null : Number(row.values[y]));
+      const target = Number.isFinite(Number(row.target)) && row.target !== '' ? Number(row.target) : null;
+      const unit = String(row.unit || '').includes('%') ? '%' : row.unit;
+
+      document.getElementById('trendTitle').textContent = row.label || 'Trend KPI';
+      document.getElementById('trendSub').textContent = `${row.section || 'Trend'} | ${row.direction || 'Direction not set'}${target !== null ? ` | Sasaran: ${formatValue(target, unit)}` : ''}`;
+      renderTrendInsight(row, years, values, target, unit);
+
+      const ctx = document.getElementById('trendChart');
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: [
+            { label: 'Nilai', data: values, borderColor: colors.bar, backgroundColor: colors.bar, pointRadius: 5, pointHoverRadius: 7, borderWidth: 4, tension: 0.32, spanGaps: true },
+            ...(target !== null ? [{ label: 'Sasaran', data: years.map(() => target), borderColor: colors.line, backgroundColor: colors.line, pointRadius: 0, borderWidth: 3, borderDash: [8, 6], tension: 0 }] : [])
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: colors.text, font: { weight: '700' } } },
+            tooltip: { callbacks: { label: item => `${item.dataset.label}: ${formatValue(item.raw, unit)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: colors.text, font: { weight: '800' } } },
+            y: { beginAtZero: true, grid: { color: colors.grid }, ticks: { color: colors.text, callback: v => formatValue(v, unit) } }
+          }
+        }
+      });
+    }
+
+    function renderTrendInsight(row, years, values, target, unit) {
+      const valid = years.map((year, i) => ({ year, value: values[i] })).filter(d => Number.isFinite(d.value));
+      const box = document.getElementById('trendInsight');
+      if (!valid.length) {
+        box.innerHTML = '<p>Tiada nilai trend yang boleh ditafsirkan untuk KPI ini.</p>';
+        return;
       }
-
-      fields.forEach((field) => {
-        field.addEventListener("input", () => validateField(field));
-        field.addEventListener("blur", () => validateField(field));
-      });
-
-      contactForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const valid = Array.from(fields).every((field) => validateField(field));
-        if (valid) {
-          formSuccess.classList.remove("hidden");
-          contactForm.reset();
-          formSuccess.scrollIntoView({ behavior: "smooth", block: "center" });
-          lucide.createIcons();
-        }
-      });
+      const first = valid[0];
+      const last = valid[valid.length - 1];
+      const change = last.value - first.value;
+      const lowerBetter = /lower/i.test(row.direction || '');
+      const improved = lowerBetter ? change <= 0 : change >= 0;
+      const targetStatus = target === null ? 'Sasaran tidak ditetapkan dalam tab trend.' : (lowerBetter ? last.value <= target : last.value >= target) ? 'Nilai terkini mencapai sasaran.' : 'Nilai terkini belum mencapai sasaran.';
+      box.innerHTML = `
+        <div class="rounded-3xl bg-slate-50 p-4 dark:bg-slate-900"><p class="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Perubahan</p><p class="mt-2 font-extrabold">${safeText(first.year)} ke ${safeText(last.year)}: ${change >= 0 ? '+' : ''}${formatValue(change, unit)}</p></div>
+        <div class="rounded-3xl ${improved ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100'} p-4"><p class="text-xs font-black uppercase tracking-[0.16em] opacity-70">Arah Trend</p><p class="mt-2 font-extrabold">${improved ? 'Arah trend memberangsangkan.' : 'Arah trend perlu disemak.'}</p></div>
+        <div class="rounded-3xl bg-slate-50 p-4 dark:bg-slate-900"><p class="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Sasaran</p><p class="mt-2 font-extrabold">${safeText(targetStatus)}</p></div>
+      `;
     }
   </script>
 </body>
